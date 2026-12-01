@@ -28,8 +28,12 @@ SESSION_USER=deck       # whose KWin (Desktop Mode) session to turn the displays
 FREEZE_WAIT=5           # seconds to wait for a cgroup to report it is frozen
 USER_SLICES="app.slice session.slice background.slice"  # a user manager's slices that hold a graphical session
 # The user bus, left running in session.slice: tmux asks the user manager over it for a scope for each server and pane
-# it starts, so with it frozen, tmux hangs in SSH and webterm shells.
+# it starts, so with it frozen, tmux hangs in SSH and webterm shells. And the audio server: the sound card keeps
+# playing its buffer in a loop while nothing refills it, and PipeWire turns off the interrupts that would notice, so
+# with PipeWire frozen mid-song the speakers repeat the last part of a second of it all sleep. Running, PipeWire plays
+# silence in place of the frozen players.
 USER_KEEP="dbus-broker.service dbus.service"
+USER_KEEP="$USER_KEEP pipewire.service pipewire-pulse.service wireplumber.service filter-chain.service"
 
 # Log a message to the journal, tagged light-sleep.
 # Usage: log <message>...
@@ -49,8 +53,9 @@ live_egpus() {
 }
 
 # Start an evtest for each keyboard, and the power button, that doesn't have one running. An evtest exits by itself
-# when its device goes away, so nothing else needs stopping when devices come and go. Uses wait_for_press's devs and
-# pids, and writes to its fd 3.
+# when its device goes away, so nothing else needs stopping when devices come and go. Each line it writes starts with
+# its device's name, so the wake can be logged with the device it came from; the sed that adds it exits when its
+# evtest does. Uses wait_for_press's devs and pids, and writes to its fd 3.
 # Usage: watch_new_devices
 watch_new_devices() {
   local dev i running
@@ -61,7 +66,7 @@ watch_new_devices() {
       [[ "${devs[$i]}" == "$dev" ]] && kill -0 "${pids[$i]}" 2>/dev/null && running=true
     done
     $running && continue
-    stdbuf -oL evtest --grab "$dev" >&3 2>/dev/null &
+    stdbuf -oL evtest --grab "$dev" 2>/dev/null > >(sed -u "s|^|${dev##*/} |" >&3) &
     devs+=("$dev")
     pids+=($!)
   done
@@ -88,9 +93,9 @@ wait_for_press() {
   [[ -n "$(light_sleep_reason)" ]] || gone="before the wait started"
   while [[ -z "$gone" ]] && read -r line <&3; do
     case "$line" in
-      Event:*'(EV_KEY)'*'value 1')
+      *' Event:'*'(EV_KEY)'*'value 1')
         key="${line##*\(}"
-        log "woken by ${key%%\)*}"
+        log "woken by ${key%%\)*} on ${line%% Event:*}"
         break
         ;;
       wake)
