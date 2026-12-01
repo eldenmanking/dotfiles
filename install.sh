@@ -14,7 +14,7 @@ set -euo pipefail
 
 # BEGIN GENERATED PIN: written by scripts/bootstrap.sh
 PINNED_REPO="https://github.com/eldenmanking/dotfiles.git"
-PINNED_COMMIT="c24702bfcb39802d94715edb4ec1862518fe78ea"
+PINNED_COMMIT="ee94552a55078c459f27f305726c159797f95269"
 # END GENERATED PIN
 
 DOTFILES_ROOT="$HOME/dotfiles"
