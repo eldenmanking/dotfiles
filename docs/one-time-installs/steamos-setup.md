@@ -91,6 +91,30 @@ The approach:
 - Enable home directory encryption with dirlock. Follow
   [Enabling disk encryption on the Steam Deck][dirlock].
 
+## Non-Steam launchers
+
+[NonSteamLaunchers][nsl] installs launchers such as Epic Games, GOG, EA App,
+Battle.net and Ubisoft Connect into a shared Proton prefix and adds them to
+your Steam library. A background scanner then adds the games you install
+through them.
+
+1. In Desktop Mode, download the `NonSteamLaunchers.desktop` file from the
+   project's [latest release][nsl-releases]. On an ARM64 device, download
+   `NonSteamLaunchers-arm64.desktop` instead.
+2. Open the Downloads folder and click the NonSteamLaunchers icon. It
+   downloads and runs the current `NonSteamLaunchers.sh` from the project's
+   `main` branch, so the script it runs is not pinned to the release you
+   downloaded.
+3. Tick the launchers you want and press **OK**. Tick **Separate App Ids** if
+   you want each launcher in its own prefix. The `.desktop` file deletes itself
+   when the install finishes.
+4. Go back to Game Mode. The launchers are in the library's **Non-Steam** tab.
+   If games don't show up there, restart Steam.
+
+To remove launchers, run the `.desktop` file again and use **Uninstall** for
+one launcher, or **Start Fresh** to remove all of them along with their prefixes
+and games. Start Fresh keeps the save backups in `~/NSLGameSaves`.
+
 ## Windows apps
 
 [GNOME Boxes][gnome-boxes] works well enough for running Windows apps in a VM.
@@ -143,12 +167,15 @@ preinstalled apps and trim telemetry and other defaults.
 
 - [Installing SteamOS][steamos-install]
 - [Enabling home directory encryption (dirlock)][dirlock]
+- [NonSteamLaunchers][nsl]
 - [Installing Windows 11 via Gnome Boxes (video)][boxes-video]
 - [Win11Debloat][win11debloat]
 - [GNOME Boxes issue #236][boxes-issue]
 
 [steamos-install]: https://help.steampowered.com/en/faqs/view/65B4-2AA3-5F37-4227
 [dirlock]: https://gitlab.steamos.cloud/holo/dirlock/-/wikis/Enabling-disk-encryption-on-the-Steam-Deck
+[nsl]: https://github.com/moraroy/NonSteamLaunchers-On-Steam-Deck
+[nsl-releases]: https://github.com/moraroy/NonSteamLaunchers-On-Steam-Deck/releases/latest
 [boxes-video]: https://www.youtube.com/watch?v=7yFaVNE-0SY
 [gnome-boxes]: https://wiki.gnome.org/Apps/Boxes
 [win11debloat]: https://github.com/raphire/win11debloat
