@@ -7,7 +7,7 @@ Each feature is a flag of `install.sh` (`--<name>`); `./install.sh --variant <na
   - [Webterm](features/webterm.md): a shell in the browser on localhost
 - [Arch](features/arch.md): the `arch` variant's packages, printer, Logitech and console setup
   - [GNOME](features/gnome.md): pacman and AUR packages, XDG defaults, GDM and dconf settings
-- [SteamOS](features/steamos.md): Steam settings and artwork, tools from the distrobox, Game Mode screenshots and test VMs
+- [SteamOS](features/steamos.md): Steam settings and artwork, Tailscale SSH, tools from the distrobox, Game Mode screenshots and test VMs
   - [KDE](features/kde.md): KDE config files
   - [Gaming Mode screenshots](features/gamescope-screenshot.md)
   - [Test VMs](features/test-vms.md): VMs for trying Arch installs and SteamOS
@@ -37,7 +37,7 @@ How to write one is in [Writing features](writing-features.md).
 | `steamos_make` | any | steamos | any | `distrobox` |
 | `steamos_arch_vm`, `steamos_vm` | any | steamos | desktop | `flatpak` |
 | `webterm` | any | linux | any | `link` |
-| `steam` | any | steamos | any | |
+| `steam`, `tailscale` | any | steamos | any | |
 | `steamgrid` | any | steamos | any | |
 | `gamescope_screenshot` | any | steamos | any | `link` |
 | `desktop_settings` (`linux_kde/`) | any | linux | kde | |

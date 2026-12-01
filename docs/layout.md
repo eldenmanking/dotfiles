@@ -155,6 +155,8 @@ The tree below shows the files in the repository and the role of each one. `make
 ├── install.sh                       --- dotfiles install script
 ├── root                             ---
 │   ├── etc                          ---
+│   │   ├── default                  ---
+│   │   │   └── tailscaled           --- upstream's tailscaled defaults: port and extra flags (copied by tailscale)
 │   │   ├── dotfiles                 ---
 │   │   │   ├── bin                  ---
 │   │   │   │   ├── light-sleep      --- suspends, or idles with the displays off with an eGPU or on external power (copied by light_sleep)
@@ -180,6 +182,8 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │       ├── orei-switch-power--- turns the projector off over CEC on poweroff (copied by orei_switch)
 │   │   │       ├── orei-switch.servi--- runs orei-switch around sleep (copied by orei_switch)
 │   │   │       ├── systemd-suspend.s--- light-sleep.conf: suspends through light-sleep (copied by light_sleep)
+│   │   │       ├── tailscaled.service--- Tailscale node agent, upstream's unit from the pinned release, unchanged (copied by tailscale)
+│   │   │       ├── tailscaled.service.d--- dotfiles.conf: runs tailscaled from /opt/tailscale (copied by tailscale)
 │   │   │       ├── usr-share-steamos--- puts the Framework 16's device file among steamos-manager's (copied by charge_limit)
 │   │   │       ├── vpower-filter.ser--- runs vpower-filter alongside vpower (copied by quiet_slow_charger)
 │   │   │       └── vpower.service.d --- vpower-filter.conf: vpower writes /run/vpower-raw and starts vpower-filter (copied by quiet_slow_charger)
