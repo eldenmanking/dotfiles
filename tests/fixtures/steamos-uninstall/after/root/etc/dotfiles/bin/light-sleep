@@ -32,8 +32,8 @@ USER_SLICES="app.slice session.slice background.slice"  # a user manager's slice
 # playing its buffer in a loop while nothing refills it, and PipeWire turns off the interrupts that would notice, so
 # with PipeWire frozen mid-song the speakers repeat the last part of a second of it all sleep. Running, PipeWire plays
 # silence in place of the frozen players.
-USER_KEEP="dbus-broker.service dbus.service"
-USER_KEEP="$USER_KEEP pipewire.service pipewire-pulse.service wireplumber.service filter-chain.service"
+USER_KEEP="dbus-broker.service dbus.service \
+  pipewire.service pipewire-pulse.service wireplumber.service filter-chain.service"
 
 # Log a message to the journal, tagged light-sleep.
 # Usage: log <message>...
