@@ -68,6 +68,11 @@ brings it back. Gaming Mode suspends through `dbus-send` to logind (the power bu
   - the user manager (`init.scope`), so `systemctl --user` works;
   - the user bus (`dbus-broker.service` in `session.slice`): tmux asks the user manager over it for a scope for each
     server and pane, so with it frozen, tmux hangs;
+  - the audio server (`pipewire.service`, `pipewire-pulse.service`, `wireplumber.service` and SteamOS's
+    `filter-chain.service`, in `session.slice`). Frozen mid-song, PipeWire left the speakers looping the last 0.68 s
+    of the sound card's buffer all night: the card replays its buffer until something refills it, and PipeWire turns
+    off the period interrupts that would have caught the underrun. Running, it plays silence in place of the frozen
+    players, and they carry on from where they were on wake;
   - `webterm.slice`, where the `webterm` feature's services run, with the shells and tmux scopes they start;
   - other logind sessions, such as SSH and Tailscale SSH logins (`session-N.scope` with no graphical type);
   - units started during the sleep, even in the frozen slices.
@@ -89,7 +94,8 @@ brings it back. Gaming Mode suspends through `dbus-send` to logind (the power bu
   `kscreen-doctor` returns, so it waits (up to 3 s) for the connectors to report off before freezing, which stops KWin;
   frozen straight after the call, the panel stayed lit. Switching VT is not just unneeded but harmful: with KWin it
   lights the display up again.
-- **Wake:** on a key press on a keyboard, or the power button, or remotely with `sudo /etc/dotfiles/bin/light-sleep
+- **Wake:** on a key press on a keyboard, or the power button (logged as `woken by <key> on <device>`, e.g.
+  `KEY_SPACE on usb-Keychron_...-event-kbd`; each `evtest`'s lines are prefixed with its device), or remotely with `sudo /etc/dotfiles/bin/light-sleep
   wake` (e.g. over Tailscale SSH), which writes a line into the fifo the wait reads, `/run/light-sleep.wake` (root's
   only; it exists only during a light sleep, so `wake` says when none is running). The fifo is made first, before the
   DPMS wait and the freeze, so a `wake` sent during those few seconds ends the sleep as soon as the wait starts. Each
