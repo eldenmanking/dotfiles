@@ -298,7 +298,7 @@ sync_vm() {
 }
 
 # Save a screenshot of Game Mode to a PNG on the host (default steamos-vm-<time>.png here). gamescope takes it inside
-# the guest (gamescopectl, as the gamescope_screenshot feature does) and it comes back over the agent: QEMU can't
+# the guest (gamescopectl, as the steamos_shortcuts feature does) and it comes back over the agent: QEMU can't
 # screenshot the VM itself, since with GPU acceleration the picture is GPU buffers it never reads back, not a surface.
 # Usage: screenshot_vm [<file>]
 #   <file>: file

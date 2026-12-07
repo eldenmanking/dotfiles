@@ -16,8 +16,8 @@ Installs make to `~/.local/bin` by copying it out of the `arch` distrobox (creat
 ## `steamos_xclip`
 Installs xclip to `~/.local/bin` the same way, out of the `arch` distrobox. Needs a desktop session; requires `distrobox`.
 
-## `gamescope_screenshot`
-Takes Game Mode screenshots from the keyboard; see [Gaming Mode screenshots](gamescope-screenshot.md). Requires `link`.
+## `steamos_shortcuts`
+Keyboard shortcuts for Game Mode that work even while Steam is stuck: screenshots on Print Screen or Shift+Meta+4, and a Game Mode restart on Ctrl+Shift+Alt+Meta+R; see [Gaming Mode shortcuts](steamos-shortcuts.md). Requires `link`.
 
 ## `tailscale`
 Optional (`--all` skips it). Puts the machine on your [Tailscale](https://tailscale.com) network (tailnet), so your other devices can ssh into it from any network, behind NAT or CGNAT, without opening a port. Each device keeps a WireGuard tunnel to the others: Tailscale's coordination server only hands out their public keys and addresses, the devices punch through NAT to reach each other directly, and Tailscale's DERP relays carry the (still encrypted) traffic when they can't. [Tailscale SSH](https://tailscale.com/kb/1193/tailscale-ssh) handles ssh itself: `tailscaled` answers port 22 on the machine's tailnet address and authenticates you by your tailnet identity, under your tailnet's access controls, so there are no keys or passwords to manage and no sshd to run.

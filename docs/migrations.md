@@ -252,3 +252,37 @@ suspend the guest, hanging what uses the GPU. Affects the `steamos_vm` VM only, 
   `steamos-vm run --root 'sed -i "s|then exec /etc/dotfiles/bin/light-sleep|then LIGHT_SLEEP_SUSPEND=true exec /etc/dotfiles/bin/light-sleep|" /etc/systemd/system/systemd-suspend.service.d/zz-steamos-vm.conf && systemctl daemon-reload'`.
   The drop-in is in `/etc` of the running A/B slot, so repeat it after a slot switch.
 - **Verify:** the check prints nothing.
+
+## Rename gamescope_screenshot to steamos_shortcuts (#TBD)
+The `gamescope_screenshot` feature became `steamos_shortcuts` when it gained a shortcut that restarts Gaming Mode: its
+script `gamescope-screenshot` is now `steamos-shortcuts` (with subcommands `screenshot`, `restart` and `watch`), and
+its unit `gamescope-screenshot.service` is now `steamos-shortcuts.service`. `keyboard-rescan.path` and
+`keyboard-rescan.service` keep their names. SteamOS machines that installed `--gamescope_screenshot` keep the old unit
+running (watching the keyboards a second time, with the old script gone once the checkout moves on), its global
+enable link, its subblock in the keep list, and a dangling `~/.local/bin/gamescope-screenshot`.
+
+### Old gamescope-screenshot.service still installed (steamos)
+- **Check:** `ls /etc/systemd/user/gamescope-screenshot.service /etc/systemd/user/gamescope-session.target.wants/gamescope-screenshot.service 2>/dev/null`
+- **Fix:** after asking (it uses `sudo` and removes files): `systemctl --user stop gamescope-screenshot.service`,
+  `sudo systemctl --global disable gamescope-screenshot.service`, then `sudo rm` the unit file the check listed (it
+  is a copy of the repo's old unit, not a user file), and `systemctl --user daemon-reload`.
+- **Verify:** the check prints nothing, and `systemctl --user status gamescope-screenshot.service` says it could not
+  be found.
+
+### Old gamescope_screenshot subblock in the SteamOS keep list (steamos)
+- **Check:** `grep -n 'feature gamescope_screenshot' /etc/atomic-update.conf.d/dotfiles.conf 2>/dev/null`
+- **Fix:** after asking, delete the subblock (the `## feature gamescope_screenshot` line through the line before the
+  next `## ` line), e.g. with `sudoedit /etc/atomic-update.conf.d/dotfiles.conf`. Keep the rest of the file.
+- **Verify:** the check prints nothing.
+
+### Dangling ~/.local/bin/gamescope-screenshot link (steamos)
+- **Check:** `find ~/.local/bin -maxdepth 1 -name gamescope-screenshot -type l ! -exec test -e {} \; -print 2>/dev/null`
+- **Fix:** `rm ~/.local/bin/gamescope-screenshot` (only if the check listed it, so it is a dangling link).
+- **Verify:** the check prints nothing.
+
+### Install steamos_shortcuts (steamos)
+- **Check:** `ls /etc/systemd/user/steamos-shortcuts.service ~/.local/bin/steamos-shortcuts >/dev/null 2>&1 || echo missing`
+- **Fix:** after the steps above, `~/dotfiles/install.sh --variant steamos --link --steamos_shortcuts` (add your
+  `--machine`).
+- **Verify:** the check prints nothing, and in Gaming Mode `journalctl --user -u steamos-shortcuts.service` lists the
+  keyboards it watches.

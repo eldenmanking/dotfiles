@@ -30,11 +30,11 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   ├── claude.md                --- the claude feature: Claude Code config from the tools repos
 │   │   ├── common.md                --- features for every OS
 │   │   ├── framework16.md           --- Framework 16 and laptop fixes
-│   │   ├── gamescope-screenshot.md  --- Gaming Mode screenshots from the keyboard
 │   │   ├── gnome.md                 --- GNOME features on arch
 │   │   ├── kde.md                   --- KDE features (desktop_settings on steamos)
 │   │   ├── linux.md                 --- features for any Linux
 │   │   ├── steamos.md               --- steamos features
+│   │   ├── steamos-shortcuts.md     --- Gaming Mode keyboard shortcuts: screenshots, and restarting Gaming Mode
 │   │   ├── test-vms.md              --- the Arch install and SteamOS test VMs
 │   │   └── webterm.md               --- a shell in the browser on localhost (ttyd, systemd socket activation)
 │   ├── features.md                  --- what the features do, grouped by OS, GUI and machine, and their requirements table
@@ -123,8 +123,8 @@ The tree below shows the files in the repository and the role of each one. `make
 │   ├── .local                       ---
 │   │   ├── bin                      ---
 │   │   │   ├── clip                 ---
-│   │   │   ├── gamescope-screenshot --- saves a Gaming Mode screenshot to ~/Pictures/Screenshots; --watch takes one on Print Screen or Shift+Meta+4 (linked on steamos)
 │   │   │   ├── squidpdf             --- pdf splitter for Squid notes
+│   │   │   ├── steamos-shortcuts    --- Gaming Mode screenshots and restarts; watch runs them on Print Screen or Shift+Meta+4 and Ctrl+Shift+Alt+Meta+R (linked on steamos)
 │   │   │   ├── steamos-vm           --- starts, stops and repairs the SteamOS test VM (linked on steamos)
 │   │   │   ├── vis                  --- resume or start an obsession session in cwd
 │   │   │   ├── vm-usb               --- attaches USB devices to a running GNOME Boxes VM; see vm-usb --help (linked on steamos and arch)
@@ -195,9 +195,9 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │       └── 90-touchpad-nowak--- stop I2C devices (Framework 16 touchpad) from waking the laptop (copied, not linked; candidate for removal, see docs/framework16-sleep.md)
 │   │   ├── systemd                  ---
 │   │   │   └── user                 ---
-│   │   │       ├── gamescope-screens--- runs gamescope-screenshot --watch in Gaming Mode (copied by gamescope_screenshot)
-│   │   │       ├── keyboard-rescan.p--- restarts the screenshot watch when input devices come or go (copied by gamescope_screenshot)
-│   │   │       ├── keyboard-rescan.s--- the restart, after a 1 s pause (copied by gamescope_screenshot)
+│   │   │       ├── keyboard-rescan.p--- restarts the shortcut watch when input devices come or go (copied by steamos_shortcuts)
+│   │   │       ├── keyboard-rescan.s--- the restart, after a 1 s pause (copied by steamos_shortcuts)
+│   │   │       ├── steamos-shortcuts--- runs steamos-shortcuts watch in Gaming Mode (copied by steamos_shortcuts)
 │   │   │       ├── webterm-ttyd.serv--- ttyd on a private UNIX socket (copied by webterm)
 │   │   │       ├── webterm.service  --- systemd-socket-proxyd, exits when idle (copied by webterm)
 │   │   │       └── webterm.socket   --- listens on 127.0.0.1:7681 (copied by webterm)
