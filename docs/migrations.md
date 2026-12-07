@@ -253,7 +253,7 @@ suspend the guest, hanging what uses the GPU. Affects the `steamos_vm` VM only, 
   The drop-in is in `/etc` of the running A/B slot, so repeat it after a slot switch.
 - **Verify:** the check prints nothing.
 
-## Rename gamescope_screenshot to steamos_shortcuts (#TBD)
+## Rename gamescope_screenshot to steamos_shortcuts (#128)
 The `gamescope_screenshot` feature became `steamos_shortcuts` when it gained a shortcut that restarts Gaming Mode: its
 script `gamescope-screenshot` is now `steamos-shortcuts` (with subcommands `screenshot`, `restart` and `watch`), and
 its unit `gamescope-screenshot.service` is now `steamos-shortcuts.service`. `keyboard-rescan.path` and
