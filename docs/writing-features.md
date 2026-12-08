@@ -42,7 +42,7 @@ A feature can declare its changes instead of making them: it defines `declare_<n
 | `hook_block <file> <content>`, `hook_sources <file> <repo path>...` | the feature's managed block, as `upsert_block` and `upsert_sources` write |
 | `hook_units system\|user [--no-start] [--restart-on-change] <repo dir> <unit>...` | units copied into `/etc/systemd/system` or `/etc/systemd/user`, enabled and started as `install_system_units` and `install_user_units` do; `--restart-on-change` restarts changed user units that are running |
 
-A `declare_<name>` function may read the disk but never writes it. `udev`, `tmpfiles`, `logind`, `hdmi_audio_fix`, `orei_switch`, `gamescope_screenshot` and `shell` are declared; see [install-database.md](install-database.md) for where this is going.
+A `declare_<name>` function may read the disk but never writes it. `udev`, `tmpfiles`, `logind`, `hdmi_audio_fix`, `orei_switch`, `steamos_shortcuts` and `shell` are declared; see [install-database.md](install-database.md) for where this is going.
 
 ## One-time installs
 `install/oti/<name>.sh` defines `oti_<name>` (with `-` as `_`), which runs it, and `oti_config_<name>`, which returns its `description`; it uses the shown-command helpers in `install/lib/exec.sh` (`run_shown`, `run_shown_input`, `run_shown_secret`, `run_shown_to`, `write_shown` and `probe`). `make validate` checks these and that it defines no `uninstall_` functions. See [Installing Arch](one-time-installs/arch-install.md#one-time-installs) for what one does when it runs.

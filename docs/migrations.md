@@ -213,3 +213,76 @@ linked those directories to a tools repo, or from `~/dotfiles/.claude`, before p
 - **Check:** `find ~/.claude/scripts ~/.claude/skills ~/.claude/commands -maxdepth 1 -xtype l -lname "$HOME/dotfiles/.claude/*" 2>/dev/null`
 - **Fix:** `rm` each link the check printed.
 - **Verify:** the check prints nothing.
+
+## Light sleep freezes only the graphical session; webterm gets its own slice (#118, 7a9d2e1)
+`light-sleep` now freezes only the graphical session (its scope and the units in the user's `app.slice`,
+`session.slice` and `background.slice`) instead of all of `user.slice`, and webterm's services run in their own
+`webterm.slice` so they keep running. Machines that installed webterm before still have its units in `app.slice`, and a
+tmux server started from webterm then stays in the old `app.slice/webterm-ttyd.service` cgroup even after the units
+move, so a light sleep would still freeze it and every shell in it. Affects steamos and arch with webterm; the frozen
+tmux matters only with `light_sleep` (steamos, framework16).
+
+### webterm's units still in app.slice (steamos, arch)
+- **Check:** `systemctl --user show -p Slice --value webterm-ttyd.service 2>/dev/null | grep -x app.slice`
+- **Fix:** `~/dotfiles/install.sh --variant <steamos|arch> --webterm`, which copies the new units and restarts ttyd
+  (open webterm tabs reconnect). Ask the user first if a tmux server runs inside `webterm-ttyd.service` (the check
+  below prints it): tmux 3.7 makes every pane `PartOf=` the server's unit, so the restart ends all its panes, and with
+  them any work running there.
+- **Verify:** the check prints nothing, and the command prints `webterm.slice` without the `grep`.
+
+### tmux server from webterm left in app.slice (steamos, framework16)
+- **Check:** `for p in $(pgrep -x 'tmux: server'); do grep -H 'app.slice/webterm-ttyd.service' /proc/$p/cgroup; done 2>/dev/null`
+- **Fix:** after the step above, ask the user, since it ends every tmux session: from a shell outside that tmux
+  (a new webterm tab is fine once the step above ran), `tmux kill-server`, then start tmux again; or reboot. A tmux
+  started from a Desktop Mode terminal is in `app.slice` by design and freezes with the session.
+- **Verify:** the check prints nothing; a new tmux from webterm shows `webterm.slice` in `/proc/<pid>/cgroup`.
+
+## Light sleep suspends for real once its reason is gone (#124, c24702b)
+A light sleep now ends in a real suspend when a power supply change leaves no reason for it (the charger unplugged with
+no eGPU attached). In the `steamos_vm` VM that suspend must stay a no-op, since the guest's GPU doesn't survive one, so
+the VM's `systemd-suspend.service` drop-in now runs `light-sleep` with `LIGHT_SLEEP_SUSPEND=true`. VMs installed before
+have the old drop-in, and unplugging their fake charger (`steamos-vm power battery`) during a light sleep would really
+suspend the guest, hanging what uses the GPU. Affects the `steamos_vm` VM only, with `light_sleep` installed in it.
+
+### VM suspend drop-in without LIGHT_SLEEP_SUSPEND (steamos, steamos_vm)
+- **Check:** `steamos-vm run 'grep -L LIGHT_SLEEP_SUSPEND /etc/systemd/system/systemd-suspend.service.d/zz-steamos-vm.conf 2>/dev/null'`
+  (on the host, with the VM running)
+- **Fix:** either `~/dotfiles/install.sh --reinstall --steamos_vm`, which erases the VM after asking (ask the user
+  first), or edit the drop-in in place:
+  `steamos-vm run --root 'sed -i "s|then exec /etc/dotfiles/bin/light-sleep|then LIGHT_SLEEP_SUSPEND=true exec /etc/dotfiles/bin/light-sleep|" /etc/systemd/system/systemd-suspend.service.d/zz-steamos-vm.conf && systemctl daemon-reload'`.
+  The drop-in is in `/etc` of the running A/B slot, so repeat it after a slot switch.
+- **Verify:** the check prints nothing.
+
+## Rename gamescope_screenshot to steamos_shortcuts (#128)
+The `gamescope_screenshot` feature became `steamos_shortcuts` when it gained a shortcut that restarts Gaming Mode: its
+script `gamescope-screenshot` is now `steamos-shortcuts` (with subcommands `screenshot`, `restart` and `watch`), and
+its unit `gamescope-screenshot.service` is now `steamos-shortcuts.service`. `keyboard-rescan.path` and
+`keyboard-rescan.service` keep their names. SteamOS machines that installed `--gamescope_screenshot` keep the old unit
+running (watching the keyboards a second time, with the old script gone once the checkout moves on), its global
+enable link, its subblock in the keep list, and a dangling `~/.local/bin/gamescope-screenshot`.
+
+### Old gamescope-screenshot.service still installed (steamos)
+- **Check:** `ls /etc/systemd/user/gamescope-screenshot.service /etc/systemd/user/gamescope-session.target.wants/gamescope-screenshot.service 2>/dev/null`
+- **Fix:** after asking (it uses `sudo` and removes files): `systemctl --user stop gamescope-screenshot.service`,
+  `sudo systemctl --global disable gamescope-screenshot.service`, then `sudo rm` the unit file the check listed (it
+  is a copy of the repo's old unit, not a user file), and `systemctl --user daemon-reload`.
+- **Verify:** the check prints nothing, and `systemctl --user status gamescope-screenshot.service` says it could not
+  be found.
+
+### Old gamescope_screenshot subblock in the SteamOS keep list (steamos)
+- **Check:** `grep -n 'feature gamescope_screenshot' /etc/atomic-update.conf.d/dotfiles.conf 2>/dev/null`
+- **Fix:** after asking, delete the subblock (the `## feature gamescope_screenshot` line through the line before the
+  next `## ` line), e.g. with `sudoedit /etc/atomic-update.conf.d/dotfiles.conf`. Keep the rest of the file.
+- **Verify:** the check prints nothing.
+
+### Dangling ~/.local/bin/gamescope-screenshot link (steamos)
+- **Check:** `find ~/.local/bin -maxdepth 1 -name gamescope-screenshot -type l ! -exec test -e {} \; -print 2>/dev/null`
+- **Fix:** `rm ~/.local/bin/gamescope-screenshot` (only if the check listed it, so it is a dangling link).
+- **Verify:** the check prints nothing.
+
+### Install steamos_shortcuts (steamos)
+- **Check:** `ls /etc/systemd/user/steamos-shortcuts.service ~/.local/bin/steamos-shortcuts >/dev/null 2>&1 || echo missing`
+- **Fix:** after the steps above, `~/dotfiles/install.sh --variant steamos --link --steamos_shortcuts` (add your
+  `--machine`).
+- **Verify:** the check prints nothing, and in Gaming Mode `journalctl --user -u steamos-shortcuts.service` lists the
+  keyboards it watches.

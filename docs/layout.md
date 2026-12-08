@@ -30,11 +30,11 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   ├── claude.md                --- the claude feature: Claude Code config from the tools repos
 │   │   ├── common.md                --- features for every OS
 │   │   ├── framework16.md           --- Framework 16 and laptop fixes
-│   │   ├── gamescope-screenshot.md  --- Gaming Mode screenshots from the keyboard
 │   │   ├── gnome.md                 --- GNOME features on arch
 │   │   ├── kde.md                   --- KDE features (desktop_settings on steamos)
 │   │   ├── linux.md                 --- features for any Linux
 │   │   ├── steamos.md               --- steamos features
+│   │   ├── steamos-shortcuts.md     --- Gaming Mode keyboard shortcuts: screenshots, and restarting Gaming Mode
 │   │   ├── test-vms.md              --- the Arch install and SteamOS test VMs
 │   │   └── webterm.md               --- a shell in the browser on localhost (ttyd, systemd socket activation)
 │   ├── features.md                  --- what the features do, grouped by OS, GUI and machine, and their requirements table
@@ -42,7 +42,7 @@ The tree below shows the files in the repository and the role of each one. `make
 │   ├── install-database.md          --- design proposal: record what features install, to undo it and restore what it replaced
 │   ├── installation.md              --- install.sh's options, the bootstrap and install branch, --infer, defaults, the download cache
 │   ├── layout.md                    --- this tree: every tracked file and its role
-│   ├── light-sleep.md               --- light sleep instead of suspend while an eGPU is on the Framework 16 expansion bay
+│   ├── light-sleep.md               --- light sleep instead of suspend with an eGPU on the Framework 16 bay or on external power
 │   ├── migrations.md                --- manual steps after pulling changes that leave stale files behind
 │   ├── one-time-installs            --- installing and setting up an OS on a machine, once
 │   │   ├── arch-install.md          --- installing Arch: the arch-chroot one-time install from the live ISO, and by hand
@@ -123,8 +123,8 @@ The tree below shows the files in the repository and the role of each one. `make
 │   ├── .local                       ---
 │   │   ├── bin                      ---
 │   │   │   ├── clip                 ---
-│   │   │   ├── gamescope-screenshot --- saves a Gaming Mode screenshot to ~/Pictures/Screenshots; --watch takes one on Print Screen or Shift+Meta+4 (linked by gamescope_screenshot)
 │   │   │   ├── squidpdf             --- pdf splitter for Squid notes
+│   │   │   ├── steamos-shortcuts    --- Gaming Mode screenshots and restarts; watch runs them on Print Screen or Shift+Meta+4 and Ctrl+Shift+Alt+Meta+R (linked by steamos_shortcuts)
 │   │   │   ├── steamos-vm           --- starts, stops and repairs the SteamOS test VM (linked on steamos)
 │   │   │   ├── vis                  --- resume or start an obsession session in cwd
 │   │   │   ├── vm-usb               --- attaches USB devices to a running GNOME Boxes VM; see vm-usb --help (linked on steamos and arch)
@@ -155,9 +155,11 @@ The tree below shows the files in the repository and the role of each one. `make
 ├── install.sh                       --- dotfiles install script
 ├── root                             ---
 │   ├── etc                          ---
+│   │   ├── default                  ---
+│   │   │   └── tailscaled           --- upstream's tailscaled defaults: port and extra flags (copied by tailscale)
 │   │   ├── dotfiles                 ---
 │   │   │   ├── bin                  ---
-│   │   │   │   ├── light-sleep      --- suspends, or idles with the displays off while an eGPU is on the expansion bay (copied by light_sleep)
+│   │   │   │   ├── light-sleep      --- suspends, or idles with the displays off with an eGPU or on external power (copied by light_sleep)
 │   │   │   │   ├── orei-switch      --- hands an OREI HDMI switch to another input on sleep, back on wake (Framework 16; copied by orei_switch)
 │   │   │   │   ├── sddm-xsetup      --- mirrors the boot login screen onto the projector (copied by orei_switch)
 │   │   │   │   ├── sddm-xstop       --- redoes the VT switch to the session that the login screen's exit dropped (copied by orei_switch)
@@ -180,6 +182,8 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │       ├── orei-switch-power--- turns the projector off over CEC on poweroff (copied by orei_switch)
 │   │   │       ├── orei-switch.servi--- runs orei-switch around sleep (copied by orei_switch)
 │   │   │       ├── systemd-suspend.s--- light-sleep.conf: suspends through light-sleep (copied by light_sleep)
+│   │   │       ├── tailscaled.service--- Tailscale node agent, upstream's unit from the pinned release, unchanged (copied by tailscale)
+│   │   │       ├── tailscaled.service.d--- dotfiles.conf: runs tailscaled from /opt/tailscale (copied by tailscale)
 │   │   │       ├── usr-share-steamos--- puts the Framework 16's device file among steamos-manager's (copied by charge_limit)
 │   │   │       ├── vpower-filter.ser--- runs vpower-filter alongside vpower (copied by quiet_slow_charger)
 │   │   │       └── vpower.service.d --- vpower-filter.conf: vpower writes /run/vpower-raw and starts vpower-filter (copied by quiet_slow_charger)
@@ -191,9 +195,9 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │       └── 90-touchpad-nowak--- stop I2C devices (Framework 16 touchpad) from waking the laptop (copied, not linked; candidate for removal, see docs/framework16-sleep.md)
 │   │   ├── systemd                  ---
 │   │   │   └── user                 ---
-│   │   │       ├── gamescope-screens--- runs gamescope-screenshot --watch in Gaming Mode (copied by gamescope_screenshot)
-│   │   │       ├── keyboard-rescan.p--- restarts the screenshot watch when input devices come or go (copied by gamescope_screenshot)
-│   │   │       ├── keyboard-rescan.s--- the restart, after a 1 s pause (copied by gamescope_screenshot)
+│   │   │       ├── keyboard-rescan.p--- restarts the shortcut watch when input devices come or go (copied by steamos_shortcuts)
+│   │   │       ├── keyboard-rescan.s--- the restart, after a 1 s pause (copied by steamos_shortcuts)
+│   │   │       ├── steamos-shortcuts--- runs steamos-shortcuts watch in Gaming Mode (copied by steamos_shortcuts)
 │   │   │       ├── webterm-ttyd.serv--- ttyd on a private UNIX socket (copied by webterm)
 │   │   │       ├── webterm.service  --- systemd-socket-proxyd, exits when idle (copied by webterm)
 │   │   │       └── webterm.socket   --- listens on 127.0.0.1:7681 (copied by webterm)
