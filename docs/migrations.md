@@ -178,7 +178,7 @@ machines that ran `--webterm` (steamos).
   Then tell the user to replace their bookmark with the URL it prints (`http://localhost:7681/<token>/`).
 - **Verify:** the check prints nothing, and the URL `--webterm` prints answers.
 
-## Copy boot-time files instead of linking them (#101)
+## Copy boot-time files instead of linking them (#101, 2cc6a47)
 `root/etc/logid.cfg`, `root/etc/modprobe.d/hid_apple.conf`, `root/etc/vconsole.conf` and
 `root/usr/share/kbd/keymaps/us-caps.map` are now copied by `--logiops` and the new `--console` instead of linked, since
 the kernel, initramfs and `logid.service` read them before an encrypted home is unlocked. `~/.config/sh`, `~/.config/zsh`
@@ -198,7 +198,7 @@ and `~/.config/git` are no longer linked either: nothing read them from there. A
   directories that is now empty.
 - **Verify:** the check prints nothing; new shells still start, since the startup files source the checkout directly.
 
-## Claude skills and scripts links from older layouts (#106)
+## Claude skills and scripts links from older layouts (#106, f53c168)
 The `claude` feature no longer replaces an old directory-level symlink at `~/.claude/scripts` or `~/.claude/skills`,
 and no longer removes broken links into `~/dotfiles/.claude/` or `~/.claude/commands`. Applies to machines that
 linked those directories to a tools repo, or from `~/dotfiles/.claude`, before per-entry links.
@@ -253,7 +253,7 @@ suspend the guest, hanging what uses the GPU. Affects the `steamos_vm` VM only, 
   The drop-in is in `/etc` of the running A/B slot, so repeat it after a slot switch.
 - **Verify:** the check prints nothing.
 
-## Rename gamescope_screenshot to steamos_shortcuts (#128)
+## Rename gamescope_screenshot to steamos_shortcuts (#128, 3b62c41)
 The `gamescope_screenshot` feature became `steamos_shortcuts` when it gained a shortcut that restarts Gaming Mode: its
 script `gamescope-screenshot` is now `steamos-shortcuts` (with subcommands `screenshot`, `restart` and `watch`), and
 its unit `gamescope-screenshot.service` is now `steamos-shortcuts.service`. `keyboard-rescan.path` and
