@@ -2,14 +2,14 @@
 # name, so it moves before/root/etc/dummy.conf into /etc/previous, but the installed files must all survive (the second
 # install checks that nothing needed restoring). udev, tmpfiles, logind and orei_switch's files survive through
 # dotfiles.conf, and the system units of hdmi_audio_fix and orei_switch and their links through SteamOS's default list.
-# gamescope_screenshot's user units and their global enable links in /etc/systemd/user survive through dotfiles.conf.
+# steamos_shortcuts's user units and their global enable links in /etc/systemd/user survive through dotfiles.conf.
 # light_sleep's script survives through dotfiles.conf, and its systemd-suspend drop-in through SteamOS's default list.
 # tailscale's /etc/default/tailscaled survives through dotfiles.conf (its binaries are in /opt, which updates leave
 # alone), and tailscaled.service, its drop-in and its link through SteamOS's default list. webterm is left out: it needs
 # a systemd user session and downloads ttyd, which this container has neither of. See
 # tests/images/steamos/steamos-update.
 IMAGE=steamos
-ARGS="--variant steamos --machine framework16 --link --udev --tmpfiles --logind --hdmi_audio_fix --orei_switch --light_sleep --gamescope_screenshot --tailscale"
+ARGS="--variant steamos --machine framework16 --link --udev --tmpfiles --logind --hdmi_audio_fix --orei_switch --light_sleep --steamos_shortcuts --tailscale"
 # framework_tool and the Tailscale binaries are left out of ROOT_FILES, as binaries too big to commit, so check they
 # survived here instead.
 AFTER_INSTALL="sudo steamos-update && test -x /etc/dotfiles/bin/framework_tool"

@@ -1,5 +1,5 @@
 kept    /etc/atomic-update.conf.d d 755 root:root
-new     /etc/atomic-update.conf.d/dotfiles.conf f 644 root:root 046380f5f46bd5dd
+new     /etc/atomic-update.conf.d/dotfiles.conf f 644 root:root 010bc33a6cb585dc
 kept    /etc/atomic-update.conf.d/example-additional-keep-list.conf f 644 root:root cb604c7e6a88b765
 new     /etc/dotfiles/bin d 755 root:root
 new     /etc/dotfiles/bin/framework_tool f 755 root:root ebc2f3ca300dac6f
@@ -15,12 +15,12 @@ new     /etc/systemd/system/orei-switch.service f 644 root:root c30aa1ac2d9091f4
 new     /etc/systemd/system/systemd-suspend.service.d d 755 root:root
 new     /etc/systemd/system/systemd-suspend.service.d/light-sleep.conf f 644 root:root 9f27c5283b94db4c
 kept    /etc/systemd/user d 755 root:root
-new     /etc/systemd/user/gamescope-screenshot.service f 644 root:root eccaf6fa2414876c
 new     /etc/systemd/user/gamescope-session.target.wants d 755 root:root
-new     /etc/systemd/user/gamescope-session.target.wants/gamescope-screenshot.service l 777 root:root -> /etc/systemd/user/gamescope-screenshot.service
 new     /etc/systemd/user/gamescope-session.target.wants/keyboard-rescan.path l 777 root:root -> /etc/systemd/user/keyboard-rescan.path
-new     /etc/systemd/user/keyboard-rescan.path f 644 root:root d5b9b372265f7eb8
-new     /etc/systemd/user/keyboard-rescan.service f 644 root:root 56caf1ae2044bfea
+new     /etc/systemd/user/gamescope-session.target.wants/steamos-shortcuts.service l 777 root:root -> /etc/systemd/user/steamos-shortcuts.service
+new     /etc/systemd/user/keyboard-rescan.path f 644 root:root f50129418d9f1c09
+new     /etc/systemd/user/keyboard-rescan.service f 644 root:root 1ca719be27735982
+new     /etc/systemd/user/steamos-shortcuts.service f 644 root:root 4fcb0a2d6210a0ae
 kept    ~ d 700 user
 new     ~/.bash_profile l 777 user -> ~/dotfiles/home/.bash_profile
 new     ~/.bashrc l 777 user -> ~/dotfiles/home/.bashrc
@@ -41,7 +41,7 @@ new     ~/.config/webterm/env l 777 user -> ~/dotfiles/home/.config/webterm/env
 new     ~/.local d 755 user
 new     ~/.local/bin d 755 user
 new     ~/.local/bin/clip l 777 user -> ~/dotfiles/home/.local/bin/clip
-new     ~/.local/bin/gamescope-screenshot l 777 user -> ~/dotfiles/home/.local/bin/gamescope-screenshot
+new     ~/.local/bin/steamos-shortcuts l 777 user -> ~/dotfiles/home/.local/bin/steamos-shortcuts
 new     ~/.local/bin/steamos-vm l 777 user -> ~/dotfiles/home/.local/bin/steamos-vm
 new     ~/.local/bin/vis l 777 user -> ~/dotfiles/home/.local/bin/vis
 new     ~/.local/bin/vm-usb l 777 user -> ~/dotfiles/home/.local/bin/vm-usb
