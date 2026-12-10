@@ -124,7 +124,7 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   ├── bin                      ---
 │   │   │   ├── clip                 ---
 │   │   │   ├── squidpdf             --- pdf splitter for Squid notes
-│   │   │   ├── steamos-shortcuts    --- Gaming Mode screenshots and restarts; watch runs them on Print Screen or Shift+Meta+4 and Ctrl+Shift+Alt+Meta+R (linked on steamos)
+│   │   │   ├── steamos-shortcuts    --- Gaming Mode screenshots and restarts; watch runs them on Print Screen or Shift+Meta+4 and Ctrl+Shift+Alt+Meta+R (linked by steamos_shortcuts)
 │   │   │   ├── steamos-vm           --- starts, stops and repairs the SteamOS test VM (linked on steamos)
 │   │   │   ├── vis                  --- resume or start an obsession session in cwd
 │   │   │   ├── vm-usb               --- attaches USB devices to a running GNOME Boxes VM; see vm-usb --help (linked on steamos and arch)
