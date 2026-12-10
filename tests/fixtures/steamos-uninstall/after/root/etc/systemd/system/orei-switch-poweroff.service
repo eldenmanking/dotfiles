@@ -1,8 +1,11 @@
-# Installed by the orei_switch feature of ~/dotfiles/install.sh. Runs early in poweroff (not reboot), while the HDMI
-# card still has HPD.
+# Installed by the orei_switch feature of ~/dotfiles/install.sh. Runs on poweroff (not reboot), once the user
+# session has stopped: until then Steam can have SteamOS's cecd wake the TV, which undid the Power Off key when both
+# ran at once. The HDMI card keeps HPD after Gaming Mode exits.
 [Unit]
 Description=Turn the projector off over CEC on poweroff
 DefaultDependencies=no
+# A start ordered after a unit that is stopping waits for the stop to finish.
+After=user.slice
 Before=shutdown.target
 
 [Service]
