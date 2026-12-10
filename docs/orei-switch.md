@@ -67,7 +67,8 @@ It only touches a CEC TV, so sleeping away from the projector or on a plain moni
   `/etc`, so the locked home doesn't matter.
 - **Poweroff:** if a CEC TV is connected, turn it off. It runs once the user session has stopped (`After=user.slice`):
   Steam has `cecd` wake the TV now and then, and one wake landing with the Power Off key during shutdown left the
-  projector on. With `cecd` gone the script claims a CEC address itself, as at boot.
+  projector on. With `cecd` gone the script claims a CEC address itself, as at boot. By then SteamOS's journal no
+  longer writes to disk, so `journalctl -b -1` doesn't show this step.
 - **Login screen:** a dirlock-encrypted home can't be unlocked by autologin, so every boot stops at SDDM's X11 login
   screen (its Wayland one needs `weston`, which SteamOS lacks). With the projector connected, X11's default layout put
   the panel and projector side by side, which left the panel black and the projector without a signal.
