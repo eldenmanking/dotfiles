@@ -316,11 +316,11 @@ _hook_keep_paths() {
 }
 
 # Remove the directories above removed file <path> that removing it left empty, as long as they are ones dotfiles
-# made: up to /etc/dotfiles for a file under it, and a unit's drop-in directory for a drop-in.
+# made: up to SYSTEM_DIR (/opt/dotfiles) for a file under it, and a unit's drop-in directory for a drop-in.
 # Usage: _hook_prune_dirs <path>
 _hook_prune_dirs() {
   local dir="${1%/*}"
-  while [[ "$dir" == /etc/dotfiles || "$dir" == /etc/dotfiles/* ]] || _hook_unit_dropin "$dir/x"; do
+  while [[ "$dir" == "$SYSTEM_DIR" || "$dir" == "$SYSTEM_DIR"/* ]] || _hook_unit_dropin "$dir/x"; do
     [[ -d "$dir" && -z "$(ls -A "$dir")" ]] || break
     run sudo rmdir "$dir"
     dir="${dir%/*}"

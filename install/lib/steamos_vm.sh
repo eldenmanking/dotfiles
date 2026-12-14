@@ -354,7 +354,7 @@ UNIT
 # it runs then, with its real suspend (once the charger is unplugged) made a no-op; anything else is a no-op.
 [Service]
 ExecStart=
-ExecStart=/usr/bin/bash -c 'if [[ -x /etc/dotfiles/bin/light-sleep && "$$(cat /sys/class/power_supply/test_ac/online 2>/dev/null)" == 1 ]]; then LIGHT_SLEEP_SUSPEND=true exec /etc/dotfiles/bin/light-sleep suspend; fi'
+ExecStart=/usr/bin/bash -c 'if [[ -x /opt/dotfiles/bin/light-sleep && "$$(cat /sys/class/power_supply/test_ac/online 2>/dev/null)" == 1 ]]; then LIGHT_SLEEP_SUSPEND=true exec /opt/dotfiles/bin/light-sleep suspend; fi'
 UNIT
   umount /mnt
 done

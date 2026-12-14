@@ -1,14 +1,14 @@
 # Feature: stop Steam's Slow Charger dialog by reporting a charger that can't keep up as an ordinary one (see
-# root/etc/dotfiles/bin/vpower-filter).
+# root/opt/dotfiles/bin/vpower-filter).
 
-QUIET_SLOW_CHARGER_SCRIPT="root/etc/dotfiles/bin/vpower-filter"
+QUIET_SLOW_CHARGER_SCRIPT="root/opt/dotfiles/bin/vpower-filter"
 QUIET_SLOW_CHARGER_UNIT_SRC="root/etc/systemd/system"
 QUIET_SLOW_CHARGER_UNIT="vpower-filter.service"
 QUIET_SLOW_CHARGER_DROPIN_SRC="root/etc/systemd/system/vpower.service.d"
 QUIET_SLOW_CHARGER_DROPIN_DIR="$SYSTEM_UNITS_DIR/vpower.service.d"
 QUIET_SLOW_CHARGER_DROPIN="vpower-filter.conf"
 
-# Install vpower-filter into /etc/dotfiles/bin, its service, and a vpower.service drop-in that makes vpower write its
+# Install vpower-filter into /opt/dotfiles/bin, its service, and a vpower.service drop-in that makes vpower write its
 # state for vpower-filter to pass on, into /etc (sudo), then restart vpower if any of them changed. Copied, not
 # linked: systemd starts them at boot, while the home may be locked.
 #
