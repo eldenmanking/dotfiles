@@ -117,13 +117,8 @@ _build_yay_in() {
 # @machine any
 # @os arch
 # @gui gnome
-feature_pacman() {
-  info "Installing pacman packages for terminal..."
-  run_tty sudo pacman --needed -Sq "${TERMINAL_PACMAN[@]}"
-  info "Installing pacman packages for gnome..."
-  run_tty sudo pacman --needed -Sq "${GNOME_PACMAN[@]}"
-  info "Installing pacman packages for latex..."
-  run_tty sudo pacman --needed -Sq "${LATEX_PACMAN[@]}"
+declare_pacman() {
+  hook_package pacman "${TERMINAL_PACMAN[@]}" "${GNOME_PACMAN[@]}" "${LATEX_PACMAN[@]}"
 }
 
 # Install yay if missing, then the AUR packages (themes, Insync, Chrome, Zoom).
@@ -142,12 +137,9 @@ feature_yay() {
 # @machine any
 # @os arch
 # @gui any
-feature_terminal() {
+declare_terminal() {
   local enabled="$4"
-  if ! list_contains "$enabled" pacman; then
-    info "Installing pacman packages for terminal..."
-    run_tty sudo pacman --needed -Sq "${TERMINAL_PACMAN[@]}"
-  fi
+  list_contains "$enabled" pacman || hook_package pacman "${TERMINAL_PACMAN[@]}"
 }
 
 # Install CUPS and the HP printer drivers and enable the cups service.
@@ -155,9 +147,13 @@ feature_terminal() {
 # @machine any
 # @os arch
 # @gui any
-feature_printer() {
-  info "Installing pacman packages for printer..."
-  run_tty sudo pacman --needed -Sq "${PRINTER_PACMAN[@]}"
+declare_printer() {
+  hook_package pacman "${PRINTER_PACMAN[@]}"
+}
+
+# Enable and start the cups service the packages installed.
+# Usage: post_printer <os> <profile> <machine> <enabled> <changed>
+post_printer() {
   run sudo systemctl enable --now cups
   info "Note: to install HP printer drivers, use 'hp-setup -i'."
 }

@@ -613,6 +613,10 @@ test_hooks() {
     declare_b() { hook_link home/.tmux.conf; }
     plan="$(collect_plan "a b" x y z w)"
     ! out="$( (check_plan "$plan") 2>&1)" && [[ "$out" == *"/.tmux.conf (a, b)"* ]]' "$REPO_ROOT" "$home"
+  check "two features may declare the same package" hooks_snippet '
+    declare_a() { hook_package pacman zsh; }
+    declare_b() { hook_package pacman zsh tmux; }
+    check_plan "$(collect_plan "a b" x y z w)"' "$REPO_ROOT" "$home"
   check "hooks refuse to run outside a declare_ function" hooks_snippet '
     ! out="$( (hook_link home/.tmux.conf) 2>&1)" && [[ "$out" == *"outside a declare_"* ]]' "$REPO_ROOT" "$home"
 

@@ -18,6 +18,7 @@
 #   <feature> download <mode> <url> <sha256> <dest>
 #   <feature> block <file> <content, with \, newlines and tabs escaped as \\, \n and \t>
 #   <feature> unit <scope: system or user> <src_dir> <unit> <flags: comma-separated, or ->
+#   <feature> package <manager: pacman or flatpak> <name>
 # Paths and other fields can't hold tabs or newlines.
 
 # What a run's changed paths trigger, as "<pattern>|<function>": each function runs once, after every feature is
@@ -170,6 +171,24 @@ hook_units() {
   done
 }
 
+# Install packages <name>... with package manager <manager>: pacman (with sudo, --needed) or flatpak (per-user, from
+# flathub, which is added as a remote if missing). A feature's packages are installed together, one command per
+# manager, before its other entries. Several features may declare the same package, and uninstalling never removes
+# one, since something else may have installed it or come to need it: it is only reported.
+# Usage: hook_package pacman|flatpak <name>...
+hook_package() {
+  local manager="$1" name
+  shift
+  case "$manager" in
+    pacman|flatpak) ;;
+    *) error "hook_package: expected pacman or flatpak, got '$manager'" ;;
+  esac
+  [[ $# -gt 0 ]] || error "hook_package: no packages for $manager"
+  for name in "$@"; do
+    _hook_emit package "$manager" "$name"
+  done
+}
+
 # --- Planning ---
 
 # Print the entries of the declared implementations among <impls> (implementation ids, in the order given; see
@@ -203,18 +222,21 @@ _hook_unit_dir() {
 _hook_keys() {
   local feature kind a b c d
   while IFS=$'\t' read -r feature kind a b c d <&4; do
+    [[ -n "$kind" ]] || continue
     case "$kind" in
       link) printf '%s\t%s\n' "$b" "$feature" ;;
       file) printf '%s\t%s\n' "$c" "$feature" ;;
       download) printf '%s\t%s\n' "$d" "$feature" ;;
       block) printf '%s (block %s)\t%s\n' "$a" "$feature" "$feature" ;;
       unit) printf '%s/%s\t%s\n' "$(_hook_unit_dir "$a")" "$c" "$feature" ;;
+      package) ;;
       *) error "hooks: unknown entry kind '$kind' from $feature" ;;
     esac
   done 4<<< "$1"
 }
 
-# Error if two entries of <plan> install the same path, naming the features that declared them.
+# Error if two entries of <plan> install the same path, naming the features that declared them. Packages may be
+# declared by several features.
 # Usage: check_plan <plan>
 check_plan() {
   local plan="$1" conflicts
@@ -305,6 +327,7 @@ _hook_unit_dropin() {
 _hook_keep_paths() {
   local feature kind a b c d path
   while IFS=$'\t' read -r feature kind a b c d <&4; do
+    [[ -n "$kind" ]] || continue
     case "$kind" in
       file|download)
         [[ "$kind" == file ]] && path="$c" || path="$d"
@@ -327,6 +350,47 @@ _hook_prune_dirs() {
   done
 }
 
+# Print the names of the <manager> packages among <entries>, space-separated, in the order declared.
+# Usage: _hook_packages <entries> <manager>
+_hook_packages() {
+  awk -F '\t' -v m="$2" '$2 == "package" && $3 == m { printf "%s%s", sep, $4; sep = " " }' <<< "$1"
+}
+
+# Install the packages among <entries>, one command per package manager: pacman with --needed, flatpak only the apps
+# that aren't installed yet (flatpak install reaches the remote even for installed apps), from flathub, which is
+# added as a remote first. Apps installed system-wide (e.g. from Discover) count as installed.
+# Usage: _hook_install_packages <entries>
+_hook_install_packages() {
+  local pacman flatpak app missing=""
+  pacman="$(_hook_packages "$1" pacman)"
+  if [[ -n "$pacman" ]]; then
+    info "Installing pacman packages: $pacman"
+    run_tty sudo pacman --needed -Sq $pacman
+  fi
+  flatpak="$(_hook_packages "$1" flatpak)"
+  [[ -n "$flatpak" ]] || return 0
+  run flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  for app in $flatpak; do
+    flatpak info "$app" &>/dev/null || missing+="${missing:+ }$app"
+  done
+  if [[ -z "$missing" ]]; then
+    info "All flatpak apps already installed: $flatpak"
+    return 0
+  fi
+  info "Installing flatpak apps: $missing"
+  run_tty flatpak install --user -y flathub $missing
+}
+
+# Say which packages among <entries> uninstalling keeps: packages are never removed (see hook_package).
+# Usage: _hook_report_packages <entries>
+_hook_report_packages() {
+  local manager names
+  for manager in pacman flatpak; do
+    names="$(_hook_packages "$1" "$manager")"
+    [[ -z "$names" ]] || info "Keeping $manager packages, which are never removed: $names"
+  done
+}
+
 # Apply implementation <feature>'s <entries>, in the order declared, after setting its feature's keep list subblock
 # (blocks and the keep list subblock are named after the feature, which its implementations share).
 # Usage: f_call apply_entries changed units -- <feature> <entries>
@@ -338,7 +402,9 @@ apply_entries() {
   name="$(implementation_feature "$1")"
   local nl=$'\n' tab=$'\t'
   keep_across_steamos_updates "$name" $(_hook_keep_paths "$name" "$entries")
+  _hook_install_packages "$entries"
   while IFS=$'\t' read -r feature kind a b c d <&4; do
+    [[ -n "$kind" ]] || continue
     case "$kind" in
       link)
         if [[ ! -L "$b" || "$(readlink "$b")" != "$a" ]]; then
@@ -365,6 +431,7 @@ apply_entries() {
         fi
         units+="$a$tab$c$tab$d$tab$updated$tab$enable$nl"
         ;;
+      package) ;;
       *) error "hooks: unknown entry kind '$kind' from $feature" ;;
     esac
   done 4<<< "$entries"
@@ -480,6 +547,7 @@ undo_entries() {
     done
   done
   while IFS=$'\t' read -r feature kind a b c d <&4; do
+    [[ -n "$kind" ]] || continue
     case "$kind" in
       link)
         [[ -L "$b" && "$(readlink "$b")" == "$a" ]] || continue
@@ -501,10 +569,11 @@ undo_entries() {
         triggered+="$c$nl"
         ;;
       block) remove_block "$a" "$name" "$(_hook_sudo "$a")" ;;
-      unit) ;;
+      unit|package) ;;
       *) error "hooks: unknown entry kind '$kind' from $feature" ;;
     esac
   done 4<<< "$(_hook_reverse_lines "$entries")"
+  _hook_report_packages "$entries"
   forget_across_steamos_updates "$name"
   f_return removed="${removed%"$nl"}" triggered="${triggered%"$nl"}"
 }
