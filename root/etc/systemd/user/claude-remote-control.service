@@ -1,0 +1,19 @@
+# Copied into /etc/systemd/user and enabled for every user by the claude_remote_control feature of
+# ~/dotfiles/install.sh. Keeps `claude remote-control` running in ~/dotfiles, so Claude Code sessions in the cloud
+# can work in this checkout on this machine. Started with the user manager and restarted whenever it exits; while an
+# encrypted home is still locked it can't start, and keeps retrying until the home is unlocked.
+[Unit]
+Description=Claude Code Remote Control in ~/dotfiles
+
+[Service]
+# Outside app.slice, so light-sleep (the light_sleep feature) keeps it running while it freezes the session, like
+# the tmux servers the tmux function in ~/.config/sh/aliases.sh starts there.
+Slice=tmux.slice
+WorkingDirectory=%h/dotfiles
+# A login shell, so PATH comes from ~/.profile and finds claude wherever it is installed.
+ExecStart=/bin/sh -lc 'exec claude remote-control'
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target

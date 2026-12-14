@@ -16,9 +16,10 @@ os_steamos() {
 os_steamos_desktop() {
   # distrobox is near the end since it leaves you in the new container's shell; steamos_xclip and
   # steamos_make follow it to reuse that container instead of downloading another image.
-  f_return features="link neovim starship tmux claude gitconfig flatpak desktop_settings steam steamgrid udev tmpfiles logind font webterm hdmi_audio_fix audio_output orei_switch light_sleep quiet_slow_charger charge_limit steamos_shortcuts tailscale distrobox steamos_xclip steamos_make steamos_arch_vm steamos_vm"
+  f_return features="link neovim starship tmux claude gitconfig flatpak desktop_settings steam steamgrid udev tmpfiles logind font webterm claude_remote_control hdmi_audio_fix audio_output orei_switch light_sleep quiet_slow_charger charge_limit steamos_shortcuts tailscale distrobox steamos_xclip steamos_make steamos_arch_vm steamos_vm"
   f_return gui="kde"
-  f_return optional="steamgrid tailscale steamos_arch_vm steamos_vm"
+  # claude_remote_control lets cloud sessions run commands here, so it runs only when named, like tailscale.
+  f_return optional="steamgrid tailscale claude_remote_control steamos_arch_vm steamos_vm"
   # Link the shell startup files rather than running the shell and zsh features. zsh plugins load from
   # /usr/share/zsh/plugins when present and are skipped otherwise.
   f_return link_paths="${LINK_COMMON_PATHS[*]} ${LINK_SHELL_PATHS[*]} ${LINK_STEAMOS_PATHS[*]} ${LINK_WEBTERM_PATHS[*]}"
