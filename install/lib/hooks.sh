@@ -289,18 +289,42 @@ _hook_unit_enabled() {
   esac
 }
 
-# Print the paths among feature <feature>'s <entries> that its keep list subblock must name: files under /etc, and
-# units that SteamOS's default keep list doesn't cover (see unit_keep_paths).
+# Return 0 if <path> is a drop-in of a system service, socket or mount, which SteamOS's default keep list keeps (see
+# tests/images/steamos/atomic-update-keep.conf), as it does those units themselves (see unit_keep_paths).
+# Usage: _hook_unit_dropin <path>
+_hook_unit_dropin() {
+  case "$1" in
+    /etc/systemd/system/*.service.d/*|/etc/systemd/system/*.socket.d/*|/etc/systemd/system/*.mount.d/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Print the paths among feature <feature>'s <entries> that its keep list subblock must name: files under /etc but unit
+# drop-ins, and units that SteamOS's default keep list doesn't cover (see unit_keep_paths).
 # Usage: _hook_keep_paths <feature> <entries>
 _hook_keep_paths() {
-  local feature kind a b c d
+  local feature kind a b c d path
   while IFS=$'\t' read -r feature kind a b c d <&4; do
     case "$kind" in
-      file) [[ "$c" != /etc/* ]] || printf '%s\n' "$c" ;;
-      download) [[ "$d" != /etc/* ]] || printf '%s\n' "$d" ;;
+      file|download)
+        [[ "$kind" == file ]] && path="$c" || path="$d"
+        [[ "$path" != /etc/* ]] || _hook_unit_dropin "$path" || printf '%s\n' "$path"
+        ;;
       unit) unit_keep_paths "$(_hook_unit_dir "$a")" "$b" "$c" ;;
     esac
   done 4<<< "$2"
+}
+
+# Remove the directories above removed file <path> that removing it left empty, as long as they are ones dotfiles
+# made: up to /etc/dotfiles for a file under it, and a unit's drop-in directory for a drop-in.
+# Usage: _hook_prune_dirs <path>
+_hook_prune_dirs() {
+  local dir="${1%/*}"
+  while [[ "$dir" == /etc/dotfiles || "$dir" == /etc/dotfiles/* ]] || _hook_unit_dropin "$dir/x"; do
+    [[ -d "$dir" && -z "$(ls -A "$dir")" ]] || break
+    run sudo rmdir "$dir"
+    dir="${dir%/*}"
+  done
 }
 
 # Apply implementation <feature>'s <entries>, in the order declared, after setting its feature's keep list subblock
@@ -471,6 +495,7 @@ undo_entries() {
           run rm -f "$c"
         else
           remove_system_files "$c"
+          _hook_prune_dirs "$c"
         fi
         removed+="$c$nl"
         triggered+="$c$nl"
