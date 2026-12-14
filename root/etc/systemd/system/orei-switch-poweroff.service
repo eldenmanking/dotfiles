@@ -1,17 +1,20 @@
-# Installed by the orei_switch feature of ~/dotfiles/install.sh. Runs on poweroff (not reboot), once the user
-# session has stopped: until then Steam can have SteamOS's cecd wake the TV, which undid the Power Off key when both
-# ran at once. The HDMI card keeps HPD after Gaming Mode exits.
+# Installed by the orei_switch feature of ~/dotfiles/install.sh. Active from boot and does nothing until it is stopped:
+# a shutdown stops it once the user sessions have, and before /opt (a bind mount on SteamOS) is unmounted, and
+# orei-switch poweroff then turns the projector off if the shutdown is a poweroff (not a reboot). Until the sessions
+# stop, Steam can have SteamOS's cecd wake the TV, which undid the Power Off key when both ran at once. The HDMI card
+# keeps HPD after Gaming Mode exits.
 [Unit]
 Description=Turn the projector off over CEC on poweroff
-DefaultDependencies=no
-# A start ordered after a unit that is stopping waits for the stop to finish.
-After=user.slice
-Before=shutdown.target
+# User sessions and user@.service are ordered after systemd-user-sessions.service, so at shutdown they stop first.
+Before=systemd-user-sessions.service
+RequiresMountsFor=/opt/dotfiles
 
 [Service]
 Type=oneshot
-ExecStart=/etc/dotfiles/bin/orei-switch poweroff
-TimeoutStartSec=30
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/opt/dotfiles/bin/orei-switch poweroff
+TimeoutStopSec=30
 
 [Install]
-WantedBy=poweroff.target
+WantedBy=multi-user.target

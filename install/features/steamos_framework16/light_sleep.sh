@@ -1,13 +1,13 @@
 # Feature: idle with the displays off instead of suspending while an eGPU is on the Framework 16 expansion bay, whose
 # PCIe link doesn't survive s2idle, or on external power, freezing only the graphical session (see
-# root/etc/dotfiles/bin/light-sleep and docs/light-sleep.md).
+# root/opt/dotfiles/bin/light-sleep and docs/light-sleep.md).
 
-LIGHT_SLEEP_SCRIPT="root/etc/dotfiles/bin/light-sleep"
+LIGHT_SLEEP_SCRIPT="root/opt/dotfiles/bin/light-sleep"
 LIGHT_SLEEP_DROPIN_SRC="root/etc/systemd/system/systemd-suspend.service.d"
 LIGHT_SLEEP_DROPIN_DIR="$SYSTEM_UNITS_DIR/systemd-suspend.service.d"
 LIGHT_SLEEP_DROPIN="light-sleep.conf"
 
-# Install light-sleep into /etc/dotfiles/bin, and a systemd-suspend.service drop-in that suspends through it, into
+# Install light-sleep into /opt/dotfiles/bin, and a systemd-suspend.service drop-in that suspends through it, into
 # /etc (sudo). Copied, not linked: systemd runs them while the home may be locked.
 #
 # @machine framework16
