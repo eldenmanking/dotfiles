@@ -20,7 +20,7 @@ new     /etc/systemd/system/multi-user.target.wants/hdmi-audio-fix.service l 777
 new     /etc/systemd/system/multi-user.target.wants/orei-switch-boot.service l 777 root:root -> /etc/systemd/system/orei-switch-boot.service
 new     /etc/systemd/system/multi-user.target.wants/tailscaled.service l 777 root:root -> /etc/systemd/system/tailscaled.service
 new     /etc/systemd/system/orei-switch-boot.service f 644 root:root c0ae9a8636ddfb33
-new     /etc/systemd/system/orei-switch-poweroff.service f 644 root:root d4263c84c011eefe
+new     /etc/systemd/system/orei-switch-poweroff.service f 644 root:root 24b97331d235b766
 new     /etc/systemd/system/orei-switch.service f 644 root:root c30aa1ac2d9091f4
 new     /etc/systemd/system/poweroff.target.wants/orei-switch-poweroff.service l 777 root:root -> /etc/systemd/system/orei-switch-poweroff.service
 new     /etc/systemd/system/sleep.target.wants/orei-switch.service l 777 root:root -> /etc/systemd/system/orei-switch.service

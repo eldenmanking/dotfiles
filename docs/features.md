@@ -3,7 +3,7 @@ Each feature is a flag of `install.sh` (`--<name>`); `./install.sh --variant <na
 
 - [Every OS](features/common.md): links, shell setup, git, tmux, neovim and other command-line tools
   - [Claude Code](features/claude.md): the `claude` feature and its tools repos
-- [Linux](features/linux.md): the font, distrobox, flatpak and webterm
+- [Linux](features/linux.md): the font, distrobox, flatpak, webterm and the default audio output
   - [Webterm](features/webterm.md): a shell in the browser on localhost
 - [Arch](features/arch.md): the `arch` variant's packages, printer, Logitech and console setup
   - [GNOME](features/gnome.md): pacman and AUR packages, XDG defaults, GDM and dconf settings
@@ -21,7 +21,7 @@ How to write one is in [Writing features](writing-features.md).
 | `terminal`, `printer`, `logiops`, `manual` | any | arch | any | |
 | `pacman` | any | arch | gnome | |
 | `yay` | any | arch | gnome | |
-| `font`, `distrobox` | any | linux | any | |
+| `font`, `distrobox`, `audio_output` | any | linux | any | |
 | `link`, `info`, `shell`, `starship`, `zsh`, `gng`, `tre`, `claude`, `gitconfig` | any | any | any | |
 | `desktop_settings` (`arch_gnome/`) | any | arch | gnome | |
 | `xdg` | any | arch | gnome | `pacman` |

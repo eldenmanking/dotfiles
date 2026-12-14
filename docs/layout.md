@@ -201,7 +201,10 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │       ├── webterm-ttyd.serv--- ttyd on a private UNIX socket (copied by webterm)
 │   │   │       ├── webterm.service  --- systemd-socket-proxyd, exits when idle (copied by webterm)
 │   │   │       └── webterm.socket   --- listens on 127.0.0.1:7681 (copied by webterm)
-│   │   └── vconsole.conf            --- Linux virtual console configuration file (copied by console only where none exists)
+│   │   ├── vconsole.conf            --- Linux virtual console configuration file (copied by console only where none exists)
+│   │   └── wireplumber              ---
+│   │       └── wireplumber.conf.d   ---
+│   │           └── 60-audio-output.c--- prefers the Cosmos 4K SE HDMI speakers to the built-in ones (copied by audio_output)
 │   └── usr                          ---
 │       ├── local                    ---
 │       │   └── bin                  ---
