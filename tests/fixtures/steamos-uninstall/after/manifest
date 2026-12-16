@@ -1,19 +1,13 @@
 kept    /etc/atomic-update.conf.d d 755 root:root
-new     /etc/atomic-update.conf.d/dotfiles.conf f 644 root:root 010bc33a6cb585dc
+new     /etc/atomic-update.conf.d/dotfiles.conf f 644 root:root 00ff2e65c5b94969
 kept    /etc/atomic-update.conf.d/example-additional-keep-list.conf f 644 root:root cb604c7e6a88b765
-new     /etc/dotfiles/bin d 755 root:root
-new     /etc/dotfiles/bin/framework_tool f 755 root:root ebc2f3ca300dac6f
-new     /etc/dotfiles/bin/light-sleep f 755 root:root 41ce68aa1e66c4b4
-new     /etc/dotfiles/bin/orei-switch f 755 root:root 53ab745ba7965ccc
-new     /etc/dotfiles/bin/sddm-xsetup f 755 root:root b0fd815e55bf5a37
-new     /etc/dotfiles/bin/sddm-xstop f 755 root:root 3a45f82ce67017c3
 new     /etc/sddm.conf.d d 755 root:root
-new     /etc/sddm.conf.d/orei-switch.conf f 644 root:root d605e909e9754daf
-new     /etc/systemd/system/orei-switch-boot.service f 644 root:root c0ae9a8636ddfb33
-new     /etc/systemd/system/orei-switch-poweroff.service f 644 root:root 24b97331d235b766
-new     /etc/systemd/system/orei-switch.service f 644 root:root c30aa1ac2d9091f4
+new     /etc/sddm.conf.d/orei-switch.conf f 644 root:root 10515931d43104b0
+new     /etc/systemd/system/orei-switch-boot.service f 644 root:root fc59b3e2681e85e5
+new     /etc/systemd/system/orei-switch-poweroff.service f 644 root:root 8fea040c61be9b8c
+new     /etc/systemd/system/orei-switch.service f 644 root:root 922f175965e3c496
 new     /etc/systemd/system/systemd-suspend.service.d d 755 root:root
-new     /etc/systemd/system/systemd-suspend.service.d/light-sleep.conf f 644 root:root 9f27c5283b94db4c
+new     /etc/systemd/system/systemd-suspend.service.d/light-sleep.conf f 644 root:root d440f34159252483
 kept    /etc/systemd/user d 755 root:root
 new     /etc/systemd/user/gamescope-session.target.wants d 755 root:root
 new     /etc/systemd/user/gamescope-session.target.wants/keyboard-rescan.path l 777 root:root -> /etc/systemd/user/keyboard-rescan.path
@@ -21,6 +15,12 @@ new     /etc/systemd/user/gamescope-session.target.wants/steamos-shortcuts.servi
 new     /etc/systemd/user/keyboard-rescan.path f 644 root:root f50129418d9f1c09
 new     /etc/systemd/user/keyboard-rescan.service f 644 root:root 1ca719be27735982
 new     /etc/systemd/user/steamos-shortcuts.service f 644 root:root 4fcb0a2d6210a0ae
+new     /opt/dotfiles/bin d 755 root:root
+new     /opt/dotfiles/bin/framework_tool f 755 root:root ebc2f3ca300dac6f
+new     /opt/dotfiles/bin/light-sleep f 755 root:root 1e1f372f1bbba360
+new     /opt/dotfiles/bin/orei-switch f 755 root:root 949bd8ac3b7c43f0
+new     /opt/dotfiles/bin/sddm-xsetup f 755 root:root e6f0af3a295908c0
+new     /opt/dotfiles/bin/sddm-xstop f 755 root:root f2062ad31003485b
 kept    ~ d 700 user
 new     ~/.bash_profile l 777 user -> ~/dotfiles/home/.bash_profile
 new     ~/.bashrc l 777 user -> ~/dotfiles/home/.bashrc
