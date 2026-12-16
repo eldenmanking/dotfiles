@@ -6,26 +6,28 @@ AUDIO_OUTPUT_DST="/etc/wireplumber/wireplumber.conf.d"
 AUDIO_OUTPUT_GLOB="60-audio-output.conf"
 
 # Copy the rule (replacing any old symlink), which makes the Cosmos 4K SE projector's HDMI speakers the default
-# output over the built-in speakers, and keep it across SteamOS updates. WirePlumber isn't restarted: that drops the
-# audio streams of running apps, and some (Celeste) never reopen them. The rule applies from the next boot.
+# output over the built-in speakers. WirePlumber isn't restarted: that drops the audio streams of running apps, and some
+# (Celeste) never reopen them. The rule applies from the next boot.
 #
 # @machine any
 # @os linux
 # @gui any
-feature_audio_output() {
-  local changed
-  f_call install_system_dir changed -- audio_output "$DOTFILES_ROOT/$AUDIO_OUTPUT_SRC" "$AUDIO_OUTPUT_GLOB" \
-    "$AUDIO_OUTPUT_DST"
+declare_audio_output() {
+  hook_files 644 "$AUDIO_OUTPUT_SRC" "$AUDIO_OUTPUT_DST" "$AUDIO_OUTPUT_GLOB"
+}
+
+# Say when the new rule applies, if it changed.
+# Usage: post_audio_output <os> <profile> <machine> <enabled> <changed>
+post_audio_output() {
+  local changed="$5"
   [[ -n "$changed" ]] || return 0
   info "The new audio output priorities apply from the next boot (or: systemctl --user restart wireplumber)"
 }
 
-# Remove the rule and stop keeping it across SteamOS updates; like the install, it applies from the next boot.
-uninstall_feature_audio_output() {
-  local removed
-  f_call uninstall_system_dir removed -- audio_output "$DOTFILES_ROOT/$AUDIO_OUTPUT_SRC" "$AUDIO_OUTPUT_GLOB" \
-    "$AUDIO_OUTPUT_DST"
+# Say when the default priorities return, if the rule was removed; like the install, it applies from the next boot.
+# Usage: post_uninstall_audio_output <os> <profile> <machine> <enabled> <removed>
+post_uninstall_audio_output() {
+  local removed="$5"
   [[ -n "$removed" ]] || return 0
   info "The default audio output priorities return at the next boot"
 }
-

@@ -45,30 +45,31 @@ _charge_limit_set_steam_setting() {
 
 # Copy the cros_charge_control option into /etc/modprobe.d, the steamos-manager device file into
 # /opt/dotfiles/steamos-manager/devices and the mount unit that adds it to steamos-manager's into /etc/systemd/system
-# (sudo), then reload cros_charge_control with the option if it was loaded without it, and restart steamos-manager if
-# anything changed. Copied, not linked: they are read at boot, while the home may be locked. Then turn on Steam's
-# charge limit at CHARGE_LIMIT_PERCENT in its config.vdf (only while Steam is closed). Loading the module resets the
-# limit to 100% until Steam next starts and sets its own, so the first install takes effect after a reboot.
+# (sudo); the mount unit is started, which mounts the overlay, or mounts it again if the unit changed. Copied, not
+# linked: they are read at boot, while the home may be locked.
 #
 # @machine framework16
 # @os steamos
 # @gui any
-feature_charge_limit() {
-  local modprobe_dest="/${CHARGE_LIMIT_MODPROBE#root/}" device_dest="/${CHARGE_LIMIT_DEVICE#root/}" changed=""
-  local reloaded="" units
-  # SteamOS's default keep list covers the mount unit, but not the others.
-  keep_across_steamos_updates charge_limit "$modprobe_dest" "$device_dest"
-  copy_system_file 644 "$CHARGE_LIMIT_MODPROBE"
-  cmp -s "$DOTFILES_ROOT/$CHARGE_LIMIT_DEVICE" "$device_dest" || changed=1
-  copy_system_file 644 "$CHARGE_LIMIT_DEVICE"
-  # Mounts the overlay too, or mounts it again if the unit changed.
-  f_call install_system_units units=changed -- "$DOTFILES_ROOT/$CHARGE_LIMIT_UNIT_SRC" "$CHARGE_LIMIT_UNIT"
+declare_charge_limit() {
+  hook_file 644 "$CHARGE_LIMIT_MODPROBE"
+  hook_file 644 "$CHARGE_LIMIT_DEVICE"
+  hook_units system "$CHARGE_LIMIT_UNIT_SRC" "$CHARGE_LIMIT_UNIT"
+}
+
+# Reload cros_charge_control with the option if it was loaded without it, and restart steamos-manager if anything
+# changed, then turn on Steam's charge limit at CHARGE_LIMIT_PERCENT in its config.vdf (only while Steam is closed).
+# Loading the module resets the limit to 100% until Steam next starts and sets its own, so the first install takes
+# effect after a reboot.
+# Usage: post_charge_limit <os> <profile> <machine> <enabled> <changed>
+post_charge_limit() {
+  local changed="$5" reloaded=""
   # The option applies when the module loads; reload it now rather than at the next boot.
   if [[ "$(cat "$CHARGE_LIMIT_PARAM" 2>/dev/null)" != Y ]]; then
     _charge_limit_reload_module
     reloaded=1
   fi
-  [[ -z "$changed$reloaded$units" ]] || _charge_limit_restart_steamos_manager
+  [[ -z "$changed$reloaded" ]] || _charge_limit_restart_steamos_manager
   _charge_limit_set_steam_setting
   if [[ -n "$reloaded" ]]; then
     info "Steam's battery charge limit (Settings > Power) now sets the Framework 16's, from the next reboot"
@@ -77,24 +78,12 @@ feature_charge_limit() {
   fi
 }
 
-# Unmount and remove the mount unit and restart steamos-manager, then remove the option and reload cros_charge_control
-# without it (which then refuses to load, so the BIOS limit applies again, fully after the next boot), and the device
-# file.
-uninstall_feature_charge_limit() {
-  local removed dir="/${CHARGE_LIMIT_DEVICE#root/}"
-  f_call uninstall_system_units removed -- "$CHARGE_LIMIT_UNIT"
-  [[ -z "$removed" ]] || _charge_limit_restart_steamos_manager
-  if [[ -e "/${CHARGE_LIMIT_MODPROBE#root/}" ]]; then
-    run sudo rm -fv "/${CHARGE_LIMIT_MODPROBE#root/}"
-    _charge_limit_reload_module
-  fi
-  # Each folder above the device file up to SYSTEM_DIR goes if that left it empty.
-  [[ ! -e "$dir" ]] || run sudo rm -fv "$dir"
-  while dir="${dir%/*}"; [[ "$dir" == "$SYSTEM_DIR"/* ]]; do
-    [[ -d "$dir" && -z "$(ls -A "$dir")" ]] || break
-    run sudo rmdir "$dir"
-  done
-  # With no paths, this only removes SYSTEM_DIR (and its keep list entry) if that left it empty.
-  remove_system_files
-  forget_across_steamos_updates charge_limit
+# Once the mount unit, the option and the device file are gone, restart steamos-manager, so it stops offering the
+# charge limit, and reload cros_charge_control without the option (which then refuses to load, so the BIOS limit
+# applies again, fully after the next boot).
+# Usage: post_uninstall_charge_limit <os> <profile> <machine> <enabled> <removed>
+post_uninstall_charge_limit() {
+  local removed="$5"
+  [[ " $removed " != *" $SYSTEM_UNITS_DIR/$CHARGE_LIMIT_UNIT "* ]] || _charge_limit_restart_steamos_manager
+  [[ " $removed " != *" /${CHARGE_LIMIT_MODPROBE#root/} "* ]] || _charge_limit_reload_module
 }
