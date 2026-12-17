@@ -1,16 +1,12 @@
 kept    /etc/atomic-update.conf.d d 755 root:root
-new     /etc/atomic-update.conf.d/dotfiles.conf f 644 root:root 16a402b6c4b7b23e
+new     /etc/atomic-update.conf.d/dotfiles.conf f 644 root:root f562acaa1fb48c12
 kept    /etc/atomic-update.conf.d/example-additional-keep-list.conf f 644 root:root cb604c7e6a88b765
 new     /etc/default/tailscaled f 644 root:root dccbbcb1f19cf455
-new     /etc/dotfiles/bin/light-sleep f 755 root:root 41ce68aa1e66c4b4
-new     /etc/dotfiles/bin/orei-switch f 755 root:root 53ab745ba7965ccc
-new     /etc/dotfiles/bin/sddm-xsetup f 755 root:root b0fd815e55bf5a37
-new     /etc/dotfiles/bin/sddm-xstop f 755 root:root 3a45f82ce67017c3
 removed /etc/dummy.conf f 644 root:root ab7814129600d3fa
 new     /etc/previous d 755 root:root
 new     /etc/previous/dummy.conf f 644 root:root ab7814129600d3fa
 new     /etc/sddm.conf.d d 755 root:root
-new     /etc/sddm.conf.d/orei-switch.conf f 644 root:root d605e909e9754daf
+new     /etc/sddm.conf.d/orei-switch.conf f 644 root:root 10515931d43104b0
 new     /etc/systemd/logind.conf.d d 755 root:root
 new     /etc/systemd/logind.conf.d/lid.conf f 644 root:root bb2e762a2104672b
 new     /etc/systemd/system/hdmi-audio-fix.service f 644 root:root c1053b5b88efffe7
@@ -18,16 +14,16 @@ new     /etc/systemd/system/hibernate.target.wants/hdmi-audio-fix.service l 777 
 new     /etc/systemd/system/hybrid-sleep.target.wants/hdmi-audio-fix.service l 777 root:root -> /etc/systemd/system/hdmi-audio-fix.service
 new     /etc/systemd/system/multi-user.target.wants/hdmi-audio-fix.service l 777 root:root -> /etc/systemd/system/hdmi-audio-fix.service
 new     /etc/systemd/system/multi-user.target.wants/orei-switch-boot.service l 777 root:root -> /etc/systemd/system/orei-switch-boot.service
+new     /etc/systemd/system/multi-user.target.wants/orei-switch-poweroff.service l 777 root:root -> /etc/systemd/system/orei-switch-poweroff.service
 new     /etc/systemd/system/multi-user.target.wants/tailscaled.service l 777 root:root -> /etc/systemd/system/tailscaled.service
-new     /etc/systemd/system/orei-switch-boot.service f 644 root:root c0ae9a8636ddfb33
-new     /etc/systemd/system/orei-switch-poweroff.service f 644 root:root 24b97331d235b766
-new     /etc/systemd/system/orei-switch.service f 644 root:root c30aa1ac2d9091f4
-new     /etc/systemd/system/poweroff.target.wants/orei-switch-poweroff.service l 777 root:root -> /etc/systemd/system/orei-switch-poweroff.service
+new     /etc/systemd/system/orei-switch-boot.service f 644 root:root fc59b3e2681e85e5
+new     /etc/systemd/system/orei-switch-poweroff.service f 644 root:root 8fea040c61be9b8c
+new     /etc/systemd/system/orei-switch.service f 644 root:root 922f175965e3c496
 new     /etc/systemd/system/sleep.target.wants/orei-switch.service l 777 root:root -> /etc/systemd/system/orei-switch.service
 new     /etc/systemd/system/suspend-then-hibernate.target.wants/hdmi-audio-fix.service l 777 root:root -> /etc/systemd/system/hdmi-audio-fix.service
 new     /etc/systemd/system/suspend.target.wants/hdmi-audio-fix.service l 777 root:root -> /etc/systemd/system/hdmi-audio-fix.service
 new     /etc/systemd/system/systemd-suspend.service.d d 755 root:root
-new     /etc/systemd/system/systemd-suspend.service.d/light-sleep.conf f 644 root:root 9f27c5283b94db4c
+new     /etc/systemd/system/systemd-suspend.service.d/light-sleep.conf f 644 root:root d440f34159252483
 new     /etc/systemd/system/tailscaled.service f 644 root:root b975caad21103ab3
 new     /etc/systemd/system/tailscaled.service.d d 755 root:root
 new     /etc/systemd/system/tailscaled.service.d/dotfiles.conf f 644 root:root 4513735c814ffe23
@@ -43,6 +39,10 @@ new     /etc/tmpfiles.d/ec-no-wakeup.conf f 644 root:root bf8bd7cf2478b78e
 kept    /etc/udev/rules.d d 755 root:root
 new     /etc/udev/rules.d/90-egpu-no-runpm.rules f 644 root:root 480368f152b8ae33
 new     /etc/udev/rules.d/90-touchpad-nowake.rules f 644 root:root 763e26fbb4023e10
+new     /opt/dotfiles/bin/light-sleep f 755 root:root 1e1f372f1bbba360
+new     /opt/dotfiles/bin/orei-switch f 755 root:root 949bd8ac3b7c43f0
+new     /opt/dotfiles/bin/sddm-xsetup f 755 root:root e6f0af3a295908c0
+new     /opt/dotfiles/bin/sddm-xstop f 755 root:root f2062ad31003485b
 kept    ~ d 700 user
 new     ~/.bash_profile l 777 user -> ~/dotfiles/home/.bash_profile
 changed ~/.bashrc l 777 user -> ~/dotfiles/home/.bashrc (was f 644 user 5fa7909bc6221303)

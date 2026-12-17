@@ -252,7 +252,7 @@ suspend the guest, hanging what uses the GPU. Affects the `steamos_vm` VM only, 
   `steamos-vm run --root 'sed -i "s|then exec /etc/dotfiles/bin/light-sleep|then LIGHT_SLEEP_SUSPEND=true exec /etc/dotfiles/bin/light-sleep|" /etc/systemd/system/systemd-suspend.service.d/zz-steamos-vm.conf && systemctl daemon-reload'`.
   The drop-in is in `/etc` of the running A/B slot, so repeat it after a slot switch.
 
-## Move system files from /etc/dotfiles to /opt/dotfiles (#121)
+## Move system files from /etc/dotfiles to /opt/dotfiles (#121, 0712029)
 The scripts, `framework_tool` and the steamos-manager device file that system units, the login screen and boot use
 moved from `/etc/dotfiles` to `/opt/dotfiles`, which SteamOS keeps across updates without a keep list (it bind-mounts
 `/opt` from `/home/.steamos/offload/opt`, outside the dirlock-encrypted `/home/deck`). The units, the light-sleep and
