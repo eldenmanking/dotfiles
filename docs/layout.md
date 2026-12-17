@@ -185,6 +185,7 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │       └── 90-touchpad-nowak--- stop I2C devices (Framework 16 touchpad) from waking the laptop (copied, not linked; candidate for removal, see docs/framework16-sleep.md)
 │   │   ├── systemd                  ---
 │   │   │   └── user                 ---
+│   │   │       ├── claude-remote-con--- keeps claude remote-control running in ~/dotfiles, through a light sleep (copied by claude_remote_control)
 │   │   │       ├── keyboard-rescan.p--- restarts the shortcut watch when input devices come or go (copied by steamos_shortcuts)
 │   │   │       ├── keyboard-rescan.s--- the restart, after a 1 s pause (copied by steamos_shortcuts)
 │   │   │       ├── steamos-shortcuts--- runs steamos-shortcuts watch in Gaming Mode (copied by steamos_shortcuts)

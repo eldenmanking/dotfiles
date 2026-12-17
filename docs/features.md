@@ -2,7 +2,7 @@
 Each feature is a flag of `install.sh` (`--<name>`); `./install.sh --variant <name> --help` lists the ones for an OS and profile, with their descriptions and requirements. The features are grouped by the OS, GUI and machine they run on:
 
 - [Every OS](features/common.md): links, shell setup, git, tmux, neovim and other command-line tools
-  - [Claude Code](features/claude.md): the `claude` feature and its tools repos
+  - [Claude Code](features/claude.md): the `claude` feature and its tools repos, and `claude_remote_control`
 - [Linux](features/linux.md): the font, distrobox, flatpak, webterm and the default audio output
   - [Webterm](features/webterm.md): a shell in the browser on localhost
 - [Arch](features/arch.md): the `arch` variant's packages, printer, Logitech and console setup
@@ -36,7 +36,7 @@ How to write one is in [Writing features](writing-features.md).
 | `steamos_xclip` | any | steamos | desktop | `distrobox` |
 | `steamos_make` | any | steamos | any | `distrobox` |
 | `steamos_arch_vm`, `steamos_vm` | any | steamos | desktop | `flatpak` |
-| `webterm` | any | linux | any | `link` |
+| `webterm`, `claude_remote_control` | any | linux | any | `link` |
 | `steam`, `tailscale` | any | steamos | any | |
 | `steamgrid` | any | steamos | any | |
 | `steamos_shortcuts` | any | steamos | any | |
