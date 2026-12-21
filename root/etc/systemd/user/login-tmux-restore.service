@@ -1,0 +1,18 @@
+# Copied into /etc/systemd/user and enabled for every user by the tmux_restore feature of ~/dotfiles/install.sh.
+# Restores the last tmux-resurrect save at login with ~/.local/bin/tmux-restore, unless a tmux server is already
+# running. Shares login-.service.d/dotfiles.conf with the other login-*.service units.
+[Unit]
+Description=Restore the last saved tmux sessions
+
+[Service]
+# Done once the sessions are restored. The server runs on in a scope of its own (see tmux-restore), not in this unit.
+Type=oneshot
+ExecStart=/opt/dotfiles/bin/login-service %h tmux-restore
+# Retried while the home is locked or tmux-restore isn't linked yet, but not once it succeeded: a server you stop
+# later stays stopped.
+Restart=on-failure
+# Restoring starts every saved pane's program (and resumes its Claude sessions), which can take a while.
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=default.target

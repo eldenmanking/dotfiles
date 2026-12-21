@@ -2,8 +2,8 @@
 Each feature is a flag of `install.sh` (`--<name>`); `./install.sh --variant <name> --help` lists the ones for an OS and profile, with their descriptions and requirements. The features are grouped by the OS, GUI and machine they run on:
 
 - [Every OS](features/common.md): links, shell setup, git, tmux, neovim and other command-line tools
-  - [Claude Code](features/claude.md): the `claude` feature and its tools repos
-- [Linux](features/linux.md): the font, distrobox, flatpak, webterm and the default audio output
+  - [Claude Code](features/claude.md): the `claude` feature and its tools repos, and `claude_remote_control`
+- [Linux](features/linux.md): the font, distrobox, flatpak, webterm, the default audio output, and services run at login (`login_services`, `tmux_restore`)
   - [Webterm](features/webterm.md): a shell in the browser on localhost
 - [Arch](features/arch.md): the `arch` variant's packages, printer, Logitech and console setup
   - [GNOME](features/gnome.md): pacman and AUR packages, XDG defaults, GDM and dconf settings
@@ -21,7 +21,7 @@ How to write one is in [Writing features](writing-features.md).
 | `terminal`, `printer`, `logiops`, `manual` | any | arch | any | |
 | `pacman` | any | arch | gnome | |
 | `yay` | any | arch | gnome | |
-| `font`, `distrobox`, `audio_output` | any | linux | any | |
+| `font`, `distrobox`, `audio_output`, `login_services` | any | linux | any | |
 | `link`, `info`, `shell`, `starship`, `zsh`, `gng`, `tre`, `claude`, `gitconfig` | any | any | any | |
 | `desktop_settings` (`arch_gnome/`) | any | arch | gnome | |
 | `xdg` | any | arch | gnome | `pacman` |
@@ -37,6 +37,8 @@ How to write one is in [Writing features](writing-features.md).
 | `steamos_make` | any | steamos | any | `distrobox` |
 | `steamos_arch_vm`, `steamos_vm` | any | steamos | desktop | `flatpak` |
 | `webterm` | any | linux | any | `link` |
+| `tmux_restore` | any | linux | any | `link`, `tmux`, `login_services` |
+| `claude_remote_control` | any | linux | any | `link`, `login_services` |
 | `steam`, `tailscale` | any | steamos | any | |
 | `steamgrid` | any | steamos | any | |
 | `steamos_shortcuts` | any | steamos | any | |

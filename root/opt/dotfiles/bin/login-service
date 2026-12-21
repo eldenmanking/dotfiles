@@ -1,0 +1,29 @@
+#!/bin/sh
+# Run <command> [<arg>...] in <dir> from a login shell, so PATH and the rest of the environment come from ~/.profile as
+# in a terminal, however the user manager was started. The ExecStart= of every login-*.service user unit, which run
+# from each login (see root/etc/systemd/user/login-.service.d/dotfiles.conf for what they share).
+#
+# While <dir> isn't there, as when an encrypted home is still locked, or <command> isn't on that PATH yet, it exits
+# with an error, so the unit's Restart= tries again 30 s later.
+# Installed into /opt/dotfiles/bin by the login_services feature of ~/dotfiles/install.sh: a unit can't run a script
+# from a home that may still be locked.
+# Usage: login-service <dir> <command> [<arg>...]
+
+if [ $# -lt 2 ]; then
+  echo "Usage: login-service <dir> <command> [<arg>...]" >&2
+  exit 64
+fi
+dir="$1"
+shift
+if ! cd "$dir" 2>/dev/null; then
+  echo "login-service: $dir is not there (is the home still locked?); exiting so the unit retries" >&2
+  exit 75
+fi
+# shellcheck disable=SC2016 # expanded by the login shell
+exec /bin/sh -lc '
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "login-service: $1 is not on the PATH ~/.profile sets ($PATH); exiting so the unit retries" >&2
+    exit 127
+  fi
+  exec "$@"
+' login-service "$@"

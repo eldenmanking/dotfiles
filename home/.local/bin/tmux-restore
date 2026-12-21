@@ -1,0 +1,36 @@
+#!/bin/sh
+# Start a tmux server and restore the last tmux-resurrect save into it (with ~/.tmux/resurrect/saferestore.sh, as
+# prefix + C-r does), unless a server is already running or nothing was saved. login-tmux-restore.service (the
+# tmux_restore feature of ~/dotfiles/install.sh) runs it at each login; run it by hand after the server stopped.
+# Usage: tmux-restore
+
+resurrect_dir="$HOME/.tmux/resurrect"
+
+if command tmux has-session 2>/dev/null; then
+  echo "tmux-restore: a tmux server is already running; leaving it alone"
+  exit 0
+fi
+saved=false
+for file in "$resurrect_dir"/tmux_resurrect_*.txt; do
+  if [ -s "$file" ]; then
+    saved=true
+    break
+  fi
+done
+if ! $saved; then
+  echo "tmux-restore: no saved tmux sessions in $resurrect_dir"
+  exit 0
+fi
+
+# Start the server with a session named 0, which the restore removes unless the save has one of its own. With a
+# systemd user manager, start it in a scope of its own in tmux.slice, as the tmux function in ~/.config/sh/aliases.sh
+# does: it then outlives this script's unit, and tmux 3.7's panes, PartOf= the server's unit, end only with it.
+if systemctl --user show-environment >/dev/null 2>&1; then
+  systemd-run --user --scope --slice=tmux.slice --collect --quiet --description="tmux server" -- \
+    tmux new-session -d -s 0 || exit
+else
+  command tmux new-session -d -s 0 || exit
+fi
+echo "tmux-restore: restoring the last saved tmux sessions"
+# run-shell waits for the restore to finish and exits with its status.
+exec tmux run-shell "$resurrect_dir/saferestore.sh last"

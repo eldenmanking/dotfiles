@@ -1,0 +1,13 @@
+# Copied into /etc/systemd/user and enabled for every user by the claude_remote_control feature of
+# ~/dotfiles/install.sh. Keeps `claude remote-control` running in ~/dotfiles, so Claude Code sessions in the cloud
+# can work in this checkout on this machine. Shares login-.service.d/dotfiles.conf with the other login-*.service units.
+[Unit]
+Description=Claude Code Remote Control in ~/dotfiles
+
+[Service]
+ExecStart=/opt/dotfiles/bin/login-service %h/dotfiles claude remote-control
+# Whenever it exits, for any reason, 30 s later.
+Restart=always
+
+[Install]
+WantedBy=default.target
