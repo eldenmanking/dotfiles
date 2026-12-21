@@ -126,6 +126,7 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │   ├── squidpdf             --- pdf splitter for Squid notes
 │   │   │   ├── steamos-shortcuts    --- Gaming Mode screenshots and restarts; watch runs them on Print Screen or Shift+Meta+4 and Ctrl+Shift+Alt+Meta+R (linked by steamos_shortcuts)
 │   │   │   ├── steamos-vm           --- starts, stops and repairs the SteamOS test VM (linked on steamos)
+│   │   │   ├── tmux-restore         --- starts a tmux server with the last saved sessions restored (linked by tmux_restore)
 │   │   │   ├── vis                  --- resume or start an obsession session in cwd
 │   │   │   ├── vm-usb               --- attaches USB devices to a running GNOME Boxes VM; see vm-usb --help (linked on steamos and arch)
 │   │   │   ├── webterm-index        --- builds ttyd's page with the tab-key script appended
@@ -187,6 +188,10 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   │   └── user                 ---
 │   │   │       ├── keyboard-rescan.p--- restarts the shortcut watch when input devices come or go (copied by steamos_shortcuts)
 │   │   │       ├── keyboard-rescan.s--- the restart, after a 1 s pause (copied by steamos_shortcuts)
+│   │   │       ├── login-.service.d ---
+│   │   │       │   └── dotfiles.conf--- what every login-*.service shares: tmux.slice, 30 s between retries (copied by login_services)
+│   │   │       ├── login-claude-remo--- keeps claude remote-control running in ~/dotfiles (copied by claude_remote_control)
+│   │   │       ├── login-tmux-restor--- runs tmux-restore at login (copied by tmux_restore)
 │   │   │       ├── steamos-shortcuts--- runs steamos-shortcuts watch in Gaming Mode (copied by steamos_shortcuts)
 │   │   │       ├── webterm-ttyd.serv--- ttyd on a private UNIX socket (copied by webterm)
 │   │   │       ├── webterm.service  --- systemd-socket-proxyd, exits when idle (copied by webterm)
@@ -199,6 +204,7 @@ The tree below shows the files in the repository and the role of each one. `make
 │   │   └── dotfiles                 ---
 │   │       ├── bin                  ---
 │   │       │   ├── light-sleep      --- suspends, or idles with the displays off with an eGPU or on external power (copied by light_sleep)
+│   │       │   ├── login-service    --- runs a login-*.service unit's command from a login shell, failing so it retries while the home is locked (copied by login_services)
 │   │       │   ├── orei-switch      --- hands an OREI HDMI switch to another input on sleep, back on wake (Framework 16; copied by orei_switch)
 │   │       │   ├── sddm-xsetup      --- mirrors the boot login screen onto the projector (copied by orei_switch)
 │   │       │   ├── sddm-xstop       --- redoes the VT switch to the session that the login screen's exit dropped (copied by orei_switch)

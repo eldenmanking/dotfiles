@@ -19,3 +19,8 @@ git@github.com:someone/tools.git  ~/git/someone-tools  # same repo name, so give
 git@github.com:work/claude-config.git  -  stable       # ~/claude-config, on the stable branch
 "
 ```
+
+## `claude_remote_control`
+Keeps `claude remote-control` running in `~/dotfiles` (Linux), so Claude Code sessions in the cloud can work in this checkout on this machine without someone starting it by hand. It copies `root/etc/systemd/user/login-claude-remote-control.service` into `/etc/systemd/user` (with sudo), enables it for every user and starts it. The unit is one of the [`login_services`](linux.md#login_services) units: it runs `claude remote-control` from a login shell, so `claude` is found on the `PATH` `~/.profile` sets, outside the slices a light sleep freezes, and restarts it 30 s after it exits for any reason. Requires `link` and `login_services`.
+
+It doesn't install Claude Code itself: install it, then run `claude remote-control` once in a terminal to log in before running the feature. Until `claude` is on the `PATH`, or while an encrypted home is still locked, the unit retries every 30 s. `--all` skips it, since it lets cloud sessions run commands on this machine whenever one is started; run it with `--claude_remote_control`. `--uninstall --claude_remote_control` stops it and removes the unit. To serve a different folder, override `ExecStart=` with `systemctl --user edit login-claude-remote-control.service`. Logs: `journalctl --user -u login-claude-remote-control.service`.

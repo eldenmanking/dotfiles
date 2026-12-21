@@ -38,6 +38,9 @@ feature_description() {
     steam)       echo "write Steam settings (game mode menu hotkeys) into localconfig.vdf, while Steam is closed" ;;
     steamgrid)   echo "copy the custom artwork in dump/steamgrid (Chrome, Discord) into each Steam user's config/grid" ;;
     webterm)     echo "download ttyd and install the webterm systemd user units into /etc (browser shell on localhost)" ;;
+    login_services) echo "copy what the login-*.service user units share (a launcher and a drop-in) into /opt and /etc (sudo)" ;;
+    tmux_restore) echo "install a systemd user unit into /etc (sudo) that restores the last saved tmux sessions at login" ;;
+    claude_remote_control) echo "keep claude remote-control running in ~/dotfiles as a systemd user unit (needs sudo)" ;;
     hdmi_audio_fix) echo "install hdmi-audio-fix.service into /etc (sudo): a socclk floor on the Framework 16 780M, for HDMI audio" ;;
     audio_output) echo "copy a WirePlumber rule into /etc (sudo): the Cosmos 4K SE HDMI speakers over the built-in ones by default" ;;
     steamos_shortcuts) echo "link steamos-shortcuts and install systemd user units into /etc (sudo) for Gaming Mode keyboard shortcuts: a screenshot on Print Screen or Shift+Meta+4, a restart on Ctrl+Shift+Alt+Meta+R" ;;
@@ -241,7 +244,7 @@ FEATURES_TOOLS="tmux claude gitconfig"
 FEATURES_PORTABLE="binaries link zsh shell starship tmux"
 
 # Features that honor --dry-run (all of a listed feature's implementations must); others are only announced.
-DRY_RUN_FEATURES=" pacman audio_output yay terminal font printer logiops console link desktop manual shell starship zsh claude binaries gng tre tmux gitconfig desktop_settings xdg info neovim steamos_xclip steamos_make steamos_arch_vm steamos_vm flatpak steam steamgrid udev tmpfiles logind webterm hdmi_audio_fix orei_switch light_sleep quiet_slow_charger charge_limit steamos_shortcuts tailscale distrobox "
+DRY_RUN_FEATURES=" pacman audio_output yay terminal font printer logiops console link desktop manual shell starship zsh claude binaries gng tre tmux gitconfig desktop_settings xdg info neovim steamos_xclip steamos_make steamos_arch_vm steamos_vm flatpak steam steamgrid udev tmpfiles logind webterm login_services tmux_restore claude_remote_control hdmi_audio_fix orei_switch light_sleep quiet_slow_charger charge_limit steamos_shortcuts tailscale distrobox "
 
 # Print the name of feature <feature>'s function, feature_<name> with any - as _.
 # Usage: feature_function <feature>
