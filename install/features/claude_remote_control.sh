@@ -19,7 +19,7 @@ declare_claude_remote_control() {
 # retries every 30 s until it is.
 # Usage: post_claude_remote_control <os> <profile> <machine> <enabled> <changed>
 post_claude_remote_control() {
-  require_commands systemctl
+  $DRY_RUN || require_commands systemctl
   has_user_session || $DRY_RUN || error "no systemd user session (log in graphically or via ssh, not su/sudo)"
   command -v claude >/dev/null 2>&1 \
     || warn "claude not found on PATH; install Claude Code and run 'claude remote-control' once to log in"
